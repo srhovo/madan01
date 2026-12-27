@@ -203,6 +203,117 @@ async function locks(){
 }
 
 
+// A name's ordinal is its identity, even under a filter or after a draft edit.
+const rosterField=n=>el(`#rosterRows input[aria-label="第${n}位陪陪"]`);
+const rosterNumber=n=>el(`#rosterRows [aria-label="选中第${n}位的昵称"]`);
+const rosterSelection=()=>page.evaluate(()=>{
+ const e=document.activeElement;
+ return [e.getAttribute('aria-label'),e.value?.slice(e.selectionStart,e.selectionEnd)];
+});
+async function roster(){
+ await init(390,844,true);
+ await is('peiPeiCount',false);
+ assert.equal(await el('#rosterRows').count(),0);
+ const original='  小澈  弯月、北极星，🌙晚风,下雪、阿呆  小澈 𝑺𝒆𝒆.海盐🍋   ';
+ await fill({totalPrice:'50',peiPei:original});
+ await is('peiPeiCount');await checkText('peiPeiCountValue',/^8$/);await checkText('dockTotal',/^400$/);
+ const box=await id('peiPeiCount').boundingBox(), input=await id('peiPei').boundingBox();
+ assert.ok(box.height>=44&&box.width>=44&&box.x+box.width<=input.x&&box.y===input.y);
+ assert.equal(await page.evaluate(()=>window.chunkLoader.loaded.has('peiPeiRoster')),false);
+ await tap('lockPeiPeiBtn');await tap('diyLayoutBtn');
+ await id('peiPeiCount').tap();await is('sheetRoster');await is('rosterSearch');await wait(70);
+ assert.equal(await focus(),'sheetClose');
+ assert.equal(await el('#rosterRows input').count(),8);
+ await id('rosterSearch').fill('xc');
+ assert.equal(await el('#rosterRows input').count(),2);
+ await rosterNumber(7).tap();
+ assert.deepEqual(await rosterSelection(),['第7位陪陪','小澈']);
+ await page.keyboard.insertText('冬雪');
+ await rosterField(7).evaluate(e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true})));
+ assert.equal((await rosterSelection())[0],'第7位陪陪');
+ await tap('rosterPrev');assert.deepEqual(await rosterSelection(),['第1位陪陪','小澈']);
+ await tap('rosterNext');assert.deepEqual(await rosterSelection(),['第7位陪陪','冬雪']);
+ await id('rosterSearch').fill('bEijixing');assert.equal(await el('#rosterRows input').count(),1);
+ await id('rosterSearch').press('Enter');assert.deepEqual(await rosterSelection(),['第3位陪陪','北极星']);
+ await page.keyboard.insertText('临时');
+ await click('#rosterRows [aria-label="还原第3位"]');
+ assert.equal(await rosterField(3).inputValue(),'北极星');
+ await id('rosterSearch').fill('#8');await rosterField(8).tap();
+ assert.equal((await rosterSelection())[0],'第8位陪陪');
+ await rosterField(8).fill('𝑺𝒆𝒆.星✨');
+ await id('rosterSearch').fill('冬雪');
+ assert.equal(await rosterField(7).inputValue(),'冬雪');
+ assert.equal(await val('peiPei'),original);
+ await tap('sheetClose');await is('confirmModal');await tap('confirmNo');await is('sheetRoster');
+ assert.equal(await rosterField(7).inputValue(),'冬雪');
+ await tap('rosterApply');await is('deskSheet',false);
+ const edited=original.replace('  小澈 𝑺𝒆𝒆.海盐🍋','  冬雪 𝑺𝒆𝒆.星✨');
+ assert.equal(await val('peiPei'),edited);assert.equal(await txt('dockTotal'),'400');
+ assert.ok((await txt('orderOutput')).includes('冬雪'));assert.ok((await txt('orderOutput')).includes('小澈'));
+ assert.equal(await id('peiPei').evaluate(e=>e.selectionStart),edited.trimEnd().length);
+ assert.equal(await el('#rosterRows input').count(),0);assert.equal(await val('rosterSearch'),'');
+ await click('.name-clear[data-target="peiPei"]');assert.equal(await val('peiPei'),original.trim());
+ await tap('peiPeiCount');await rosterField(6).fill('');await checkText('rosterApply',/7 人/);
+ await tap('rosterApply');await is('confirmModal');await checkText('confirmMessage',/8 人.*7 人/);
+ await tap('confirmNo');assert.equal(await val('peiPei'),original.trim());await is('sheetRoster');
+ await tap('rosterApply');await tap('confirmYes');
+ assert.equal(await val('peiPei'),original.trim().replace('、阿呆',''));
+ assert.equal(await txt('dockTotal'),'350');assert.equal(await txt('peiPeiCountValue'),'7');
+ await tap('peiPeiCount');await rosterField(2).fill('不要保存');await page.keyboard.press('Escape');
+ await is('confirmModal');await tap('confirmYes');await is('deskSheet',false);
+ assert.ok(!/不要保存/.test(await val('peiPei')));
+ await tap('floatingClearAllBtn');assert.equal(await val('peiPei'),original.trim());
+ assert.deepEqual(await page.evaluate(()=>[window.copies,orderCalculator.history,window.foreignStorage]),[[],[],[]]);
+}
+async function rosterLong(){
+ await init(320,720,true);
+ const names=Array.from({length:180},(_,i)=>'陪玩'+(i+1));
+ names[149]='下雪❄️';names[101]='<b>原样</b>';
+ await fill({peiPei:names.join(' '),totalPrice:'10'});
+ await tap('mode2Btn');await fill({surcharge:'1'});
+ const before=await txt('dockTotal');
+ await reachable(['peiPeiCount','peiPei','extractTriggerBtn','lockPeiPeiBtn']);
+ await id('peiPei').tap();assert.equal(await focus(),'peiPei');await is('deskSheet',false);
+ await id('peiPeiCount').tap();await is('sheetRoster');
+ assert.equal(await el('#rosterRows input').count(),48);
+ await id('rosterRows').evaluate(e=>{e.scrollTop=e.scrollHeight});
+ await page.waitForFunction(()=>document.querySelectorAll('#rosterRows input').length>48);
+ await id('rosterSearch').fill('不存在的昵称');await is('rosterRows');
+ assert.equal(await el('#rosterRows input').count(),0);
+ await id('rosterSearch').fill('#102');
+ assert.equal(await rosterField(102).inputValue(),'<b>原样</b>');assert.equal(await el('#rosterRows b').count(),0);
+ await id('rosterSearch').fill('#150');await rosterNumber(150).tap();
+ assert.deepEqual(await rosterSelection(),['第150位陪陪','下雪❄️']);
+ await page.setViewportSize({width:320,height:330});await wait(140);
+ await widthCheck('安卓小屏名单');await reachable(['rosterSearch','rosterApply']);
+ await page.keyboard.insertText('新雪');
+ await id('rosterApply').tap();await wait(170);await is('deskSheet',false);
+ names[149]='新雪';assert.equal(await val('peiPei'),names.join(' '));
+ assert.equal(await txt('dockTotal'),before);assert.equal(await val('surcharge'),'1');
+ assert.equal(await id('peiPei').evaluate(e=>e.selectionStart),names.slice(0,150).join(' ').length);
+ await page.setViewportSize({width:320,height:720});await tap('peiPeiCount');
+ await id('rosterSearch').fill('#180');await rosterField(180).fill('落雪');
+ await page.evaluate(()=>{orderCalculator.inputFlowFeature.setInputValue('peiPei','更新后的名单')});
+ await tap('rosterApply');await is('sheetRoster');assert.equal(await val('peiPei'),'更新后的名单');
+ await tap('sheetClose');await tap('confirmYes');
+ await tap('peiPeiCount');await is('rosterSearch',false);await is('rosterPrev',false);await is('rosterNext',false);
+ await rosterField(1).fill('小澈、弯月');
+ await tap('rosterApply');await tap('confirmYes');await checkText('peiPeiCountValue',/^2$/);
+ assert.equal(await txt('dockTotal'),'20');
+ await tap('peiPeiCount');await rosterField(1).fill('');await rosterField(2).fill('');
+ await tap('rosterApply');await tap('confirmYes');await is('peiPeiCount',false);
+ assert.equal(await val('peiPei'),'');await checkText('dockTotal',/^10$/);
+ assert.deepEqual(await page.evaluate(()=>window.foreignStorage),[]);
+ await init(1024,800);
+ await fill({peiPei:'轻雪 阿青 小澈'});
+ await id('peiPeiCount').press('Enter');await is('sheetRoster');await is('rosterSearch',false);
+ await rosterField(2).focus();
+ await rosterField(2).press('End');await page.keyboard.insertText('青');
+ await rosterField(2).press('Enter');assert.deepEqual(await rosterSelection(),['第3位陪陪','小澈']);
+ await tap('rosterApply');assert.equal(await val('peiPei'),'轻雪 阿青青 小澈');
+ await is('desktopReceipt');await widthCheck('桌面修改陪陪');
+}
+
 async function layouts(){
  for(const [w,h] of [[320,640],[360,800],[390,844],[430,932],[768,1024],[769,840],[1280,860]]){
    const mobile=w<=768;
@@ -322,7 +433,12 @@ async function helpers(){
  await tap('extractTriggerBtn');await tap('atModeBtn');
  await fill({extractInput:'@小澈（歌）\n@弯月（歌牌）\n姐姐送低保'});await wait(390);
  await is('extractOutput');assert.match(await val('extractOutput'),/小澈/);await tap('applyToPeipeiBtn');
+ await checkText('successMessage',/点人数可逐个编辑/);
  assert.match(await val('peiPei'),/弯月/);
+ await tap('peiPeiCount');await is('sheetRoster');
+ assert.equal(await rosterField(2).inputValue(),'弯月');
+ await rosterField(2).fill('弯月月');await tap('rosterApply');
+ assert.match(await val('peiPei'),/弯月月/);
 }
 async function messages(){
  await init(390,844);
@@ -464,7 +580,7 @@ async function names(){
 (async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
  try{
-   for(const f of [layouts,fields,locks,accounting,pricing,libraries,helpers,messages,management,names]){
+   for(const f of [layouts,fields,locks,roster,rosterLong,accounting,pricing,libraries,helpers,messages,management,names]){
      if(process.env.CASE && !process.env.CASE.split(',').includes(f.name))continue;
      try{await f();console.log('PASS',f.name)}catch(e){errors.push(f.name+' '+e.stack);console.error(f.name,e.message);}
    }
