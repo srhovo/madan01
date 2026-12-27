@@ -21,7 +21,7 @@ window.DataPortabilityFeature = class {
  this._activeFileReader = null;
  this._applyImportPending = false;
  this._importInputDebounceTimer = null;
- this._clubLoading = false;
+ this._clubRequest = null;
  this.MEMEX_REPO = { owner: 'srhovo', repo: 'memex', branch: 'main', rawBase: 'https://madan.pages.dev/memex' };
  }
 
@@ -750,8 +750,7 @@ window.DataPortabilityFeature = class {
  return `${this.MEMEX_REPO.rawBase}/${encodeURIComponent(file)}?t=${Date.now()}`;
  }
 
- async fetchJson(url, errorMessage) {
- const controller = new AbortController();
+ async fetchJson(url, errorMessage, controller = new AbortController()) {
  const timeoutId = setTimeout(() => controller.abort(), 8000);
  try {
  const response = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
@@ -766,8 +765,8 @@ window.DataPortabilityFeature = class {
  }
  }
 
- async fetchClubList() {
- const data = await this.fetchJson(this.getMemexRepoUrl('index.json'), '记忆库仓库未配置 Club 清单');
+ async fetchClubList(controller) {
+ const data = await this.fetchJson(this.getMemexRepoUrl('index.json'), '记忆库仓库未配置 Club 清单', controller);
  if (!data || typeof data !== 'object') throw new Error('Club 清单格式错误');
  const clubs = Array.isArray(data.clubs) ? data.clubs : [];
  if (!clubs.length) throw new Error('暂无可用 Club');
@@ -788,32 +787,26 @@ window.DataPortabilityFeature = class {
  container.innerHTML = html || '<div class="club-select-empty">暂无可用 Club</div>';
  }
 
- setClubLoading(loading) {
- this._clubLoading = loading;
- const btn = this.app.el.dpSelectClubBtn;
- if (btn) {
- btn.disabled = loading;
- btn.textContent = loading ? '加载中...' : '选择 Club';
- }
- const list = this.app.el.clubSelectList;
- if (list && loading) list.innerHTML = '<div class="club-select-loading">正在拉取 Club 清单...</div>';
- }
-
  async openClubSelect() {
- if (this._clubLoading) return;
- this.setClubLoading(true);
- try {
- const clubs = await this.fetchClubList();
- this.renderClubList(clubs);
+ if (this._clubRequest) return;
+ const request = this._clubRequest = new AbortController();
+ this.app.el.clubSelectList.innerHTML = '<div class="club-select-loading" role="status">正在读取 Club 清单…</div>';
  this.app.openModal(this.app.el.clubSelectModal);
+ try {
+ const clubs = await this.fetchClubList(request);
+ if (request !== this._clubRequest) return;
+ this.renderClubList(clubs);
  } catch (error) {
+ if (request !== this._clubRequest) return;
+ this.closeClubSelect();
  this.handleClubError(error);
- } finally {
- this.setClubLoading(false);
  }
  }
 
  closeClubSelect() {
+ // 返回后即使旧请求已读完，也不能重新打开面板或改写导入草稿。
+ this._clubRequest?.abort();
+ this._clubRequest = null;
  this.app.closeModal(this.app.el.clubSelectModal);
  }
 
@@ -837,16 +830,21 @@ window.DataPortabilityFeature = class {
  }
 
  async loadClubFile(file, label) {
+ const request = this._clubRequest;
+ if (!request) return;
  const list = this.app.el.clubSelectList;
  if (list) list.innerHTML = `<div class="club-select-loading">正在加载 ${this.app.escapeHtml(label)}...</div>`;
  try {
- const data = await this.fetchJson(this.getMemexRepoUrl(file), '该 Club 记忆库文件不存在');
+ const data = await this.fetchJson(this.getMemexRepoUrl(file), '该 Club 记忆库文件不存在', request);
+ if (request !== this._clubRequest) return;
  if (!data || typeof data !== 'object' || !data.modules) throw new Error('Club 记忆库数据格式错误');
  const text = JSON.stringify(data, null, 2);
  if (this.app.el.dpImportText) this.app.el.dpImportText.value = text;
  this.closeClubSelect();
  this.parseImport();
  } catch (error) {
+ if (request !== this._clubRequest) return;
+ this.closeClubSelect();
  this.handleClubError(error);
  }
  }
