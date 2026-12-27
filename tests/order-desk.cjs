@@ -1,6 +1,8 @@
 'use strict';
 // Real page with a fresh test origin for each scenario. Block all external requests.
-const { chromium }=require('playwright');
+const engine=process.env.TEST_BROWSER||'chromium';
+const { [engine]: browserType }=require('playwright');
+const binary={ chromium:process.env.CHROME_PATH, webkit:process.env.WEBKIT_PATH, firefox:process.env.FIREFOX_PATH }[engine];
 const fs=require('node:fs'), assert=require('node:assert/strict');
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8'), errors=[], network=[];
 const url='https://test.invalid/madan01/';
@@ -25,12 +27,14 @@ async function fill(values){
 async function init(width,height,android=false){
  if(page)await page.close();
  const mobile=width<=768;
- page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,locale:'zh-CN',serviceWorkers:'block',reducedMotion:'reduce',
+ page=await browser.newPage({viewport:{width,height},isMobile:mobile&&engine!=='firefox',hasTouch:mobile,locale:'zh-CN',serviceWorkers:'block',reducedMotion:'reduce',
    ...(android?{userAgent:'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36'}:{})});
  page.setDefaultTimeout(4500);
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>{
    if(r.request().url()===url)return r.fulfill({contentType:'text/html; charset=utf-8',body:html});
+   // WebKit also routes locally generated in-memory scripts. Never allow a remote fetch.
+   if(r.request().url().startsWith('blob:'+new URL(url).origin+'/'))return r.continue();
    network.push(r.request().url());return r.abort();
  });
  await page.addInitScript(()=>{
@@ -406,6 +410,8 @@ async function pricing(){
  await tap('pickPrice');await is('pmTabGift');await click('.pick-gift');
  await is('deskSheet',false);assert.ok(['30','10'].includes(await val('autoUnitPrice')));
 }
+// Suggestion rendering and updating the price are queued on separate animation frames.
+const priced=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))));
 async function starRanges(){
  await init(360,800,true);
  // 从空库通过真实表单建区间，覆盖存盘、重新载入、联想、触控回填和实际金额。
@@ -419,16 +425,17 @@ async function starRanges(){
  await page.reload();await page.waitForFunction(()=>window.orderCalculator?._initialized);
  const rows=el('#typeSuggestList.show [data-service-rule="true"]');
  const enter=async value=>{
-   await id('type').fill(value);await wait(175);
+   await id('type').fill(value);await priced();
    return rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.type).sort());
  };
  const choose=async name=>{
    const item=rows.filter({hasText:name});
    assert.equal(await item.count(),1,name);
-   await item.tap();await wait(160);
+   await item.tap();await id('typeSuggestList').waitFor({state:'hidden'});await priced();
    await is('typeSuggestList',false);
  };
  const check=async (type,price,total,mode='round')=>{
+   await priced();
    assert.deepEqual(await Promise.all(['type','autoUnitPrice','totalPrice'].map(val)),[type,price,total]);
    assert.equal(await el('#apMode'+(mode==='hour'?'Hour':'Round')+'.active').count(),1);
  };
@@ -501,24 +508,26 @@ async function rangeSources(){
      }))
    });
  });
- const enter=async value=>{await id('type').fill(value);await wait(160)};
+ const enter=async value=>{await id('type').fill(value);await priced()};
  const choose=async (library,price)=>{
    const row=el('#typeSuggestList.show [data-range-library="'+library+'"]');
    assert.equal(await row.count(),1);
    assert.equal(await row.getAttribute('data-unit-price'),price);
-   await row.tap();await wait(200);
+   await row.tap();await id('typeSuggestList').waitFor({state:'hidden'});await priced();
  };
  const check=async (price,total,library)=>{
+   await priced();
    assert.equal(await val('autoUnitPrice'),price);
    assert.equal(await val('totalPrice'),total);
    assert.equal(await page.evaluate(()=>orderCalculator.orderProjects[0]?.libraryId),library);
  };
  await id('type').tap();await page.setViewportSize({width:390,height:335});
  for(const key of ['1h','+2局','19','星']){await page.keyboard.insertText(key);await wait(90)}
+ await priced();
  const box=await id('typeSuggestList').boundingBox();
  assert.ok(box&&box.y+box.height<=335,'键盘弹出后候选超出可视区域 '+JSON.stringify(box));
  assert.ok((await id('type').boundingBox()).y>=0);
- await page.keyboard.insertText('包c');await wait(200);
+ await page.keyboard.insertText('包c');await priced();
  await checkText('typeSuggestList',/常驻/);await checkText('typeSuggestList',/赛季/);
  await check('18','90','a');
  await choose('b','25');await check('25','125','b');
@@ -719,7 +728,8 @@ async function names(){
 }
 
 (async()=>{
- browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
+ browser=await browserType.launch({executablePath:binary||undefined});
+ console.log(engine,browser.version());
  try{
    for(const f of [layouts,fields,locks,roster,rosterLong,accounting,pricing,starRanges,rangeSources,libraries,helpers,messages,management,names]){
      if(process.env.CASE && !process.env.CASE.split(',').includes(f.name))continue;

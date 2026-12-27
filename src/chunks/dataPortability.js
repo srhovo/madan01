@@ -153,6 +153,7 @@ window.DataPortabilityFeature = class {
  this.renderExportModules();
  this.updateShareButtonState();
  this.resetPreview();
+ if (this.readImportText()) this.parseImport({ silent:true });
  this.refreshUndoAvailability();
  if (this.app.el.dpFileInput) this.app.el.dpFileInput.value = '';
  }
@@ -266,6 +267,14 @@ window.DataPortabilityFeature = class {
  return name;
  }
 
+ // 查价范围与编辑目标彼此独立。只备份或恢复部分库时，不能引用未选的库。
+ lookupIds(data, libraries) {
+   const allowed = new Set(libraries.map(lib => lib.id));
+   const selected = (Array.isArray(data.mergedLibraryIds) ? data.mergedLibraryIds : []).filter(id => allowed.has(id));
+   if (selected.length) return [...new Set(selected)];
+   return [allowed.has(data.activeLibraryId) ? data.activeLibraryId : libraries[0].id];
+ }
+
  normalizeIncomingPriceLibraries(value) {
  const store = this.app.priceLibraryStore;
  if (!value || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(value.libraries) || !value.libraries.length) throw new Error('价格库备份格式不正确');
@@ -290,6 +299,7 @@ window.DataPortabilityFeature = class {
  const candidateData = {
  schemaVersion: store.schemaVersion,
  activeLibraryId,
+ mergedLibraryIds: this.lookupIds(value, libraries),
  libraries,
  createdAt: Number(value.createdAt) || Math.min(...libraries.map(library => library.createdAt)),
  updatedAt: Number(value.updatedAt) || Math.max(...libraries.map(library => library.updatedAt)),
@@ -444,6 +454,7 @@ window.DataPortabilityFeature = class {
  return {
  schemaVersion: this.app.priceLibraryStore.schemaVersion,
  activeLibraryId: libraries.some(library => library.id === data.activeLibraryId) ? data.activeLibraryId : libraries[0].id,
+ mergedLibraryIds: this.lookupIds(data, libraries),
  libraries,
  createdAt: data.createdAt,
  updatedAt: data.updatedAt
@@ -730,6 +741,8 @@ window.DataPortabilityFeature = class {
  }
 
  resetPreview() {
+ clearTimeout(this._importInputDebounceTimer);
+ this._importInputDebounceTimer = null;
  this.lastImport = null;
  this.importPriceLibraryIds.clear();
  this._lastRenderedImport = null;
@@ -738,9 +751,11 @@ window.DataPortabilityFeature = class {
  }
 
  handleImportInput() {
+ // 手动修改的草稿优先，早先选择的大文件不能在稍后覆盖它。
+ this.cancelFileRead();
  this.resetPreview();
- if (this._importInputDebounceTimer) clearTimeout(this._importInputDebounceTimer);
  this._importInputDebounceTimer = setTimeout(() => {
+ this._importInputDebounceTimer = null;
  const text = this.readImportText();
  if (text) this.parseImport();
  }, 500);
@@ -849,20 +864,23 @@ window.DataPortabilityFeature = class {
  }
  }
 
- parseImport() {
+ parseImport({ silent=false } = {}) {
  try {
  const backup = this.parseBackupText(this.readImportText());
  this.lastImport = backup;
  this.initializeImportPriceSelection(backup);
  this.renderPreview(backup);
- if (this.updateImportApplyState(backup)) this.app.showSuccess('备份解析成功');
+ const ready = this.updateImportApplyState(backup);
+ if (silent) return;
+ if (ready) this.app.showSuccess('备份解析成功');
  else this.app.showInfo('备份已解析，请调整价格库选择后再导入');
  } catch (error) {
  this.lastImport = null;
  this.importPriceLibraryIds.clear();
  this._lastRenderedImport = null;
  if (this.app.el.dpApplyImportBtn) this.app.el.dpApplyImportBtn.disabled = true;
- this.app.showError(error.message || '备份解析失败');
+ if (silent && this.app.el.dpPreview) this.app.el.dpPreview.textContent = error.message || '备份解析失败';
+ else this.app.showError(error.message || '备份解析失败');
  }
  }
 
@@ -933,10 +951,18 @@ window.DataPortabilityFeature = class {
    return JSON.stringify([this.snapshotValues(keys), saved]);
  }
 
+ // 锁定值与表单中临时填写的值可能不同。草稿只在当前页面保留，不进入备份。
+ lockDraft(keys) {
+   if (!keys.includes('lockedBoss')) return null;
+   return Object.fromEntries(this.app.inputFlowFeature.getLockedFieldConfigs().map(({key}) =>
+     [key, this.app.el.inputs[key].value]));
+ }
+
  captureUndoSnapshot(modules) {
    const keys = this.importKeys(modules);
    this.undoSnapshot = {
-     ...this.snapshotValues(keys), keys, createdAt:Date.now(), after:this.undoFingerprint(keys)
+     ...this.snapshotValues(keys), keys, createdAt:Date.now(), after:this.undoFingerprint(keys),
+     draft:this.lockDraft(keys)
    };
    this.refreshUndoAvailability();
  }
@@ -990,7 +1016,14 @@ window.DataPortabilityFeature = class {
          this.app.enhancedExtractor.markLearningCollectionsDirty();
        } else this.app[key] = this.clone(snapshot[key]);
      }
-     return this.refreshAfterImport(snapshot.keys);
+     const draft = snapshot.draft && { ...snapshot.draft };
+     if (draft && snapshot.appliedDraft) {
+       const current = this.lockDraft(snapshot.keys);
+       for (const key of Object.keys(draft)) {
+         if (current[key] !== snapshot.appliedDraft[key]) draft[key] = current[key];
+       }
+     }
+     return this.refreshAfterImport(snapshot.keys, draft);
    } catch {
      return false;
    } finally {
@@ -998,7 +1031,7 @@ window.DataPortabilityFeature = class {
    }
  }
 
- refreshAfterImport(keys = this.importKeys()) {
+ refreshAfterImport(keys = this.importKeys(), draft = null) {
    const app = this.app;
    const has = key => keys.includes(key);
    const writes = [
@@ -1031,8 +1064,7 @@ window.DataPortabilityFeature = class {
      app.extractionFeature?.updateSavedNamesList?.();
    }
    if (has('lockedBoss')) {
-     app.inputFlowFeature.applyLockedDataToUI();
-     app.inputFlowFeature.getLockedFieldConfigs().forEach(c => app.inputFlowFeature.syncLockedFieldVisual(c));
+     app.inputFlowFeature.applyLockedDataToUI(draft);
      app.inputFlowFeature.updatePeiPeiCount();
    }
    if (has('hiddenModules')) app.layoutFeature?.applyLayoutVisibility?.();
@@ -1148,6 +1180,7 @@ window.DataPortabilityFeature = class {
  const data = {
  schemaVersion: store.schemaVersion,
  activeLibraryId: selectedIds.has(incoming.activeLibraryId) ? incoming.activeLibraryId : selectedLibraries[0].id,
+ mergedLibraryIds: this.lookupIds(incoming, selectedLibraries),
  libraries: selectedLibraries.map(library => this.clone(library)),
  createdAt: Number(incoming.createdAt) || Date.now(),
  updatedAt: Date.now()
@@ -1219,6 +1252,7 @@ window.DataPortabilityFeature = class {
  try {
  this.applyBackup(this.lastImport, mode);
  this.undoSnapshot.after = this.undoFingerprint(this.undoSnapshot.keys);
+ this.undoSnapshot.appliedDraft = this.lockDraft(this.undoSnapshot.keys);
  } catch (error) {
  const snapshot = this.undoSnapshot;
  const restored = this.restoreImportSnapshot(snapshot);
@@ -1268,7 +1302,7 @@ window.DataPortabilityFeature = class {
    this.app.showInfo('请先完成当前旧单编辑，再撤销导入');
    return false;
  }
- const beforeUndo = { keys:snapshot.keys, ...this.snapshotValues(snapshot.keys) };
+ const beforeUndo = { keys:snapshot.keys, ...this.snapshotValues(snapshot.keys), draft:this.lockDraft(snapshot.keys) };
  if (!this.restoreImportSnapshot(snapshot)) {
    const back = this.restoreImportSnapshot(beforeUndo);
    this.app.showError(back ? '撤销写入失败，已恢复到撤销前' : '撤销与恢复均失败，请暂停录单并核对原备份');

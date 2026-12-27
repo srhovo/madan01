@@ -1,8 +1,15 @@
 # madan01
 
-[打开码单器验收版](https://srhovo.github.io/madan01/) · **8.4.58-test.5** · [正式版基线 8.4.57](https://github.com/srhovo/madan/tree/ae2f98de72a715d145f38a379b993c490fb4acb6)
+[打开码单器 beta 版](https://srhovo.github.io/madan01/) · **8.4.58-beta** · [正式版基线 8.4.57](https://github.com/srhovo/madan/tree/ae2f98de72a715d145f38a379b993c490fb4acb6)
 
-这里用于手机和电脑上的实际验收。页面左上角有「验收」标记，完整版本号在「管理」底部。
+这里用于手机和电脑上的实际验收。页面左上角有「beta」标记，完整版本号在「管理」底部。此前使用过 madan01 的用户可以用同一浏览器直接刷新，沿用本机的记忆库、锁定昵称、比例及历史记录。
+
+## 这次更新
+
+- 同一浏览器开着两个页面时，保存新单前先读取最新历史。删除或清空时若列表已变化，先刷新并提示重新选择。主存储拒绝写入时保留原记录或草稿，避免误报成功。
+- 导入备份后撤销，老板、派单、陪陪会回到导入前的输入状态。导入后手动改过的名字保留新值。选文件后又改了文本，按最后手填的草稿解析。
+- 新备份会记录勾选的查价范围。覆盖导入时仅恢复选中库中的有效勾选。旧备份未记录范围时，默认查当前库。合并导入沿用本机查价范围。
+- 调整窄屏折扣、叠折的空间与输入提示文字的对比度。服务类型保留按星数联想和价格回填。
 
 ## 开始试用
 
@@ -82,7 +89,7 @@
 
 `index.html` 既是单文件应用入口，也是 Pages 部署文件。`src` 下保留结算引擎和按需加载模块源码，`tools` 用于核对内联副本。页面运行无需安装 npm 依赖。
 
-本轮使用 Node.js 24 和 Chromium。在仓库根目录执行下列命令。已有 Chromium 时也可通过 `CHROME_PATH` 指定浏览器可执行文件。
+在仓库根目录使用 Node.js 24。已有 Chromium 时也可通过 `CHROME_PATH` 指定浏览器可执行文件。
 
 ```sh
 npm ci
@@ -90,17 +97,36 @@ npx playwright install chromium
 npm run test:full
 ```
 
-`npm test` 包含源码同步、类型、计价、组合礼物、备份、历史、姓名提取、微信等检查及验收环境隔离检查。`npm run test:ui` 在 320、360、390、430、768、769、1280 像素七档视口检查字段对齐、示例完整度、折扣显示和布局切换。其他场景覆盖昵称锁定与还原、1024 像素桌面布局、连续点按、下单、提示优先级、管理导航、取消操作、名字长列表和 Club 请求延迟返回。`test:full` 依次运行这两组。
+`test:full` 依次运行以下三组测试。所有订单和资料都来自隔离的测试环境。
 
-将 [上一验收版 8.4.58-test.4](https://github.com/srhovo/madan01/tree/779fec8d46d66bef6e252dd376f1b8304604b028) 的 `index.html` 保存到仓库外的 `../baseline.html` 后，可复跑差分和性能对照。
+| 命令 | 检查范围 |
+| --- | --- |
+| `npm test` | 版本、环境隔离、内联源码同步、类型、计价和舍入、区间、多库与赛季、礼物、历史、备份、姓名提取、时长、微信、异常处理 |
+| `npm run test:ui` | 完整与精简布局、输入框、锁定、长名单、开单、区间候选、价格来源、管理的八个入口、辅助工具、消息、取消与返回 |
+| `npm run test:release` | 刷新保留、备份文件下载与导入、延迟读取、历史上限和撤销、价格库增删、屏幕旋转、加载后断网、外部入口、两个标签页共享历史 |
+
+在已安装对应浏览器及系统依赖的 Linux 或 macOS 上，可分别使用 WebKit 和 Firefox 复跑界面测试。Firefox 使用窄视口和触控选项。可通过 `WEBKIT_PATH`、`FIREFOX_PATH` 指定已有的可执行文件。
 
 ```sh
+npx playwright install webkit firefox
+TEST_BROWSER=webkit npm run test:ui
+TEST_BROWSER=firefox npm run test:ui
+```
+
+### 升级、差分和性能复测
+
+将 [上版 8.4.58-test.5](https://github.com/srhovo/madan01/tree/31df444263d1a7fd7961fe0ca28e9a30ba32f2e0) 的 `index.html` 保存到仓库外的 `../baseline.html`。第一条命令会先在旧版开单，再切换到新版，用同一份浏览器资料验证升级。
+
+```sh
+node tests/release-ui.cjs ../baseline.html
 node tests/fee-compare.cjs ../baseline.html index.html
-node tests/startup.cjs ../baseline.html index.html
-node tests/startup.cjs ../baseline.html index.html 100
+node tests/workload-check.cjs index.html ../baseline.html
+node tests/startup.cjs ../baseline.html index.html 30
 node tests/workload-bench.cjs ../baseline.html index.html
 node tests/workload-bench.cjs ../baseline.html index.html --queries
 ```
+
+[查看 beta 版测试记录](tests/beta.md)
 
 ### 区间单价（8.4.58-test.4 → 8.4.58-test.5）
 

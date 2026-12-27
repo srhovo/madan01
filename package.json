@@ -1,6 +1,6 @@
 {
   "name": "madan01",
-  "version": "8.4.58-test.5",
+  "version": "8.4.58-beta",
   "private": true,
   "description": "码单器独立验收环境。单文件应用，依赖仅用于本地测试。",
   "devDependencies": {
@@ -12,6 +12,7 @@
     "test": "node tests/run.cjs",
     "typecheck": "tsc -p tests/tsconfig.json",
     "test:ui": "node tests/order-desk.cjs",
-    "test:full": "npm test && npm run test:ui"
+    "test:release": "node tests/release-ui.cjs",
+    "test:full": "npm test && npm run test:ui && npm run test:release"
   }
 }
