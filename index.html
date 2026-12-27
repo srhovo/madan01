@@ -6,7 +6,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <meta name="robots" content="noindex,nofollow">
  <meta name="theme-color" content="#f2f5fa">
- <title>码单器 · 验收版 8.4.58-test.4</title>
+ <title>码单器 · 验收版 8.4.58-test.5</title>
  <style>
  :root {
  /* 颜色变量 */
@@ -4234,7 +4234,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  <h2 id="sheetTitle">管理</h2>
  <button id="sheetClose" type="button" data-modal-close="deskSheet" aria-label="关闭面板"><svg aria-hidden="true" class="di"><use href="#di-close"></use></svg></button></div>
  <div id="sheetBody" class="sheet-body">
- <div class="desk-menu" id="deskHome"><h3>记忆与规则</h3><button type="button" id="bossMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-person"></use></svg>老板记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="priceMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-book"></use></svg>单价记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="namesSetting"><svg aria-hidden="true" class="di"><use href="#di-scan"></use></svg>名字与学习<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="customRatioBtn"><svg aria-hidden="true" class="di"><use href="#di-ratio"></use></svg>自定义比例<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><h3>设置与帮助</h3><button type="button" id="dataPortabilityBtn"><svg aria-hidden="true" class="di"><use href="#di-backup"></use></svg>数据备份<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="goWechat"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>微信跳转<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="helpIcon"><svg aria-hidden="true" class="di"><use href="#di-help"></use></svg>使用说明与教程<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="contactBtn"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>定制与建议<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><p>验收版 8.4.58-test.4 · 本机独立保存<br>可从正式版导出备份，再在这里导入。</p></div>
+ <div class="desk-menu" id="deskHome"><h3>记忆与规则</h3><button type="button" id="bossMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-person"></use></svg>老板记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="priceMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-book"></use></svg>单价记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="namesSetting"><svg aria-hidden="true" class="di"><use href="#di-scan"></use></svg>名字与学习<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="customRatioBtn"><svg aria-hidden="true" class="di"><use href="#di-ratio"></use></svg>自定义比例<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><h3>设置与帮助</h3><button type="button" id="dataPortabilityBtn"><svg aria-hidden="true" class="di"><use href="#di-backup"></use></svg>数据备份<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="goWechat"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>微信跳转<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="helpIcon"><svg aria-hidden="true" class="di"><use href="#di-help"></use></svg>使用说明与教程<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="contactBtn"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>定制与建议<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><p>验收版 8.4.58-test.5 · 本机独立保存<br>可从正式版导出备份，再在这里导入。</p></div>
  <div id="ratioChoices" hidden></div>
  <div id="sheetRoster" hidden></div>
  <div class="memory-section" id="sheetMemory" hidden><!-- 老板记忆库面板 -->
@@ -4561,8 +4561,8 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  <dt>名字提取有三种模式</dt>
  <dd>「拍一拍」认拍拍格式、「@格式」认群里艾特、「接龙」认微信接龙编号名单。粘贴的内容不对时换一种模式往往就好了。</dd>
 
- <dt>单价区间按段位名匹配</dt>
- <dd>区间规则用段位名（如星耀1）来命中，命中不了才按星数范围兜底。段位名和星数写得越对齐，结果越准。</dd>
+ <dt>怎样用星数查单价？</dt>
+ <dd>先在「单价库 → 区间」设好星数范围和各档价格。服务类型输入「19星」会列出该区间已设价的档位，输入「1h+2局19星包c」可直接带出单价和总价。按局结算时，1 小时和 2 局合计 5 局。名称段位可用「星耀1」等已设置的段位名查价。</dd>
  </dl>
  </div>
  </details>
@@ -4751,7 +4751,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
 
 
  <script>
-const APP_VERSION = '8.4.58-test.4';
+const APP_VERSION = '8.4.58-test.5';
 // madan01 专用，独立存储，不执行正式版热更新或统计。
 const TUTORIAL_VIDEO_URL = 'https://cdn.jsdelivr.net/gh/srhovo/tutorialvideo@main/video.mp4';
 const WECHAT_OPEN_URL = 'weixin://'; // 生成订单后尝试唤起微信主界面
@@ -7121,6 +7121,16 @@ class PriceRuleMatcher {
  };
  }
 
+ // 联想允许未输完的「19」「19星」「19星包」。正式结算仍须明确档位。
+ // 直接比较数值，不展开区间，也不把 9 星当成 19 星的后缀。
+ static parseStarHint(value) {
+ if (!/[0-9０-９]/.test(value)) return null;
+ const compact = this.normalizeInput(value).compact;
+ const match = compact.match(/^((?:王者)?(\d{1,4}))(?:星(包[星c]?|普排?)?)?$/iu);
+ if (!match) return null;
+ return { rankType: 'star', star: Number(match[2]), base: match[1] + '星', suffix: (match[3] || '').toLowerCase() };
+ }
+
  static parseService(value) {
  const input = this.normalizeInput(value);
  if (!input.compact) {
@@ -7304,6 +7314,14 @@ class PriceRuleMatcher {
  return choice;
  }
 
+ // 点过的区间卡要绑定实际库与规则。沿用本单临时选择的过期与清空机制。
+ // 不保存金额，重算时仍从当前参与查价的库中读取价格。
+ static selectRangeSource(serviceValue, libraryId, ruleId) {
+   const key = this.buildChoiceKey(null, serviceValue, '');
+   if (!libraryId || !ruleId) return this.temporaryChoices.delete(key);
+   this.temporaryChoices.set(key, { libraryId, ruleId, createdAt: Date.now() });
+ }
+
  static clearTemporaryChoices() {
  this.temporaryChoices.clear();
  }
@@ -7328,8 +7346,10 @@ class PriceRuleMatcher {
  static success(rule, parsed, settleType, library, { variantKey = '', variantLabel = '精确项目', matchedBy = '' } = {}) {
  const prices = rule.kind === 'rankRange' ? rule.prices?.[variantKey] : rule.prices;
  const unitPrice = PriceRuleEngine.normalizePositivePrice(prices?.[settleType]);
+ // 按具体星数命中时保留实际段位，别名仍可用于直接搜索、按别名开单。
+ const actualStar = matchedBy === 'rank' && parsed.rankType === 'star';
  const serviceDisplay = rule.kind === 'rankRange'
- ? (rule.alias ? `${rule.alias}${variantLabel}` : (parsed.serviceDisplay || parsed.compact))
+ ? (rule.alias && !actualStar ? `${rule.alias}${variantLabel}` : (parsed.serviceDisplay || parsed.compact))
  : rule.serviceName;
  return {
  ok: true,
@@ -7344,6 +7364,7 @@ class PriceRuleMatcher {
  matchedRuleId: String(rule.id || ''),
  matchedRuleLabel: String(rule.kind === 'rankRange' ? rule.rangeLabel : rule.serviceName),
  matchedVariant: variantLabel,
+ ...(actualStar && rule.alias ? { matchedAlias: rule.alias + variantLabel } : {}),
  matchedBy,
  unitPrice,
  priceSource: 'library'
@@ -7391,6 +7412,20 @@ class PriceRuleMatcher {
  : [priceLibraryData.libraries.find(item => item?.id === priceLibraryData.activeLibraryId) || priceLibraryData.libraries[0] || null].filter(Boolean);
  if (!ordered.length) {
  return this.failure('invalid_library', '价格库数据不可用', { parsed: this.parseService(serviceValue), settleType: this.normalizeSettleType(settleValue) });
+ }
+ // 同星数可命中多套价格表。用户明确选择后，只在该规则中按局/小时取价。
+ // 已删、退出查价范围、区间变动时，恢复常规查价顺序。
+ const selected = this._temporaryChoices?.size ? this.getTemporaryChoice(null, serviceValue, '') : null;
+ if (selected?.libraryId) {
+   const owner = ordered.find(library => library.id === selected.libraryId);
+   if (owner) {
+     const rules = readRules ? readRules(owner) : PriceRuleEngine.normalizeRules(owner.rules).rules;
+     const rule = rules.find(r => r.id === selected.ruleId && r.kind === 'rankRange');
+     if (rule) {
+       const match = this.matchLibrary(owner, serviceValue, settleValue, () => [rule]);
+       if (match.ok || match.code === 'price_missing') return match;
+     }
+   }
  }
  let firstFailure = null;
  for (const library of ordered) {
@@ -7749,6 +7784,7 @@ class SurchargeRuleEngine {
  return [...new Set([
  project?.serviceDisplay,
  project?.serviceRaw,
+ project?.matchedAlias,
  project?.matchedRuleLabel
  ].map(value => this.normalizeText(value)).filter(Boolean))];
  }
@@ -8342,12 +8378,18 @@ class ProjectExpressionEngine {
  const structuralFailure = failures.find(({ match }) => !['price_missing', 'unsupported_settle_type'].includes(match?.code));
  const fallback = structuralFailure?.match || failures[0]?.match || PriceRuleMatcher.failure('price_match_failed', '当前价格库无法匹配项目');
  const onlyMissingPrice = failures.length > 0 && failures.every(({ match }) => match?.code === 'price_missing');
+ let message = onlyMissingPrice ? '命中项目但未设置可用的局数价或小时价' : fallback.message;
+ const parsed = fallback.parsed;
+ if (parsed?.rankType === 'star' && parsed.variantKey) {
+   if (onlyMissingPrice) message = `所在区间没有设置「${parsed.variantLabel}」价格，请在单价库补充局数价或小时价`;
+   else if (fallback.code === 'rule_not_found') message = `未匹配到单价，请在「单价库 → 区间」检查是否覆盖 ${parsed.star} 星`;
+ }
  return {
  ok: false,
  mode: modes[0] || 'round',
  match: {
  ...fallback,
- message: onlyMissingPrice ? '命中项目但未设置可用的局数价或小时价' : fallback.message
+ message
  },
  failures
  };
@@ -8381,7 +8423,11 @@ class ProjectExpressionEngine {
  const modesUsed = [];
  for (let index = 0; index < parsed.items.length; index += 1) {
  const item = parsed.items[index];
- const selected = this.matchByAvailablePrice(priceLibraryData, item);
+ // 仅对已经在单价框显示的单项区间价，允许用户显式切换计价单位。
+ const lookup = parsed.items.length === 1 && options.rangeMode
+   ? { ...item, quantityModes: this.getModeCandidates(item.quantityRaw, options.rangeMode) }
+   : item;
+ const selected = this.matchByAvailablePrice(priceLibraryData, lookup);
  const match = selected.match;
  const manualPrice = manualPrices[index] ?? null;
  const libraryOk = selected.ok && match.ok;
@@ -8418,6 +8464,7 @@ class ProjectExpressionEngine {
  matchedRuleId: libraryOk && !useManual ? match.matchedRuleId : '',
  matchedRuleLabel: libraryOk && !useManual ? match.matchedRuleLabel : '',
  matchedVariant: libraryOk && !useManual ? match.matchedVariant : '',
+ matchedAlias: libraryOk ? match.matchedAlias : '',
  unitPrice,
  priceSource: useManual ? 'manualOverride' : 'library',
  libraryId: libraryOk ? match.libraryId : '',
@@ -8716,6 +8763,7 @@ class ProjectSettlementEngine {
  matchedRuleId: String(raw.matchedRuleId || ''),
  matchedRuleLabel: String(raw.matchedRuleLabel || ''),
  matchedVariant: String(raw.matchedVariant || ''),
+ ...(raw.matchedAlias ? { matchedAlias: String(raw.matchedAlias) } : {}),
  unitPrice: baseUnitPrice,
  baseUnitPrice,
  surchargeUnitPrice,
@@ -14553,6 +14601,7 @@ class LayoutFeature extends FeatureBase {
  this._eventScope.on(input, 'compositionupdate', event => this.syncServiceSuggestions(event.target.value, event.target.selectionStart));
  this._eventScope.on(input, 'compositionend', () => this.handleTypeCompositionEnd());
  this._eventScope.on(input, 'keydown', event => this.handleTypeSuggestionKeydown(event));
+ this._eventScope.on(window.visualViewport || window, 'resize', () => this.keepRangeSuggestionsVisible(), { passive: true });
  this._eventScope.on(input, 'focus', () => {
  if (Number(this.currentMode) === 2) return;
  this.settleSoftTypeSuggestion();
@@ -14711,7 +14760,7 @@ class LayoutFeature extends FeatureBase {
  }
 
  getPreferredSuggestionMode() {
- return this._activeServiceFragment?.quantityMode || this.priceMemoryFeature.getCurrentAutoPriceSettleType();
+ return this.app.autoPriceFeature?.linkedRangeMode() || this._activeServiceFragment?.quantityMode || this.priceMemoryFeature.getCurrentAutoPriceSettleType();
  }
 
  getRulePopularity(rule, lookupIndex = null) {
@@ -14799,6 +14848,10 @@ class LayoutFeature extends FeatureBase {
  displayName: match.serviceDisplay,
  inputValue: match.serviceDisplay,
  ruleId: match.matchedRuleId,
+ ...(match.matchedVariant !== '精确项目' ? {
+   variantKey: match.parsed.variantKey, libraryId: match.libraryId,
+   starMatch: match.matchedBy === 'rank' && match.parsed.rankType === 'star'
+ } : {}),
  settleType: match.settleType,
  unitPrice: match.unitPrice,
  meta,
@@ -14830,8 +14883,11 @@ class LayoutFeature extends FeatureBase {
  if (!rulesByLibrary.has(library)) rulesByLibrary.set(library, this.priceLibraryStore.getRulesOfLibrary(library));
  return rulesByLibrary.get(library);
  };
+ const starHint = raw && PriceRuleMatcher.parseStarHint(raw);
  const resolved = this.buildResolvedServiceSuggestion(raw, lookupIndexForTags, readRules);
- if (resolved) suggestions.push(resolved);
+ // 数字段位的完整命中与补全共用下方的一张卡，保留解析选定的库与优先级。
+ const resolvedStar = starHint && resolved?.starMatch;
+ if (resolved && !resolvedStar) suggestions.push(resolved);
  /* 【8.3.46】多库同用：候选清单要列出**查价范围内所有库**的项目，
      不能只列当前库的。
      理由：用户勾了 B 库一起用，就是希望「不切库也能用 B 库的项目」。
@@ -14851,6 +14907,14 @@ class LayoutFeature extends FeatureBase {
      的说明：两库同名同价同结算时 id 会撞车，只靠 id 会指错库），
      拿不到再退回按 id 找 —— 区间规则没有单一价钱，只能走 id。 */
  const multiLibrarySource = (lookupIndexForTags?.merged.length || 0) > 1;
+ const starOwners = starHint ? new Map() : null;
+ if (starHint) {
+   for (const [library, rules] of rulesByLibrary) {
+     for (const rule of rules) {
+       if (PriceRuleMatcher.matchRankTarget(rule, starHint)) starOwners.set(rule, library);
+     }
+   }
+ }
  const sourceTagOf = (rule, serviceName, settleType, unitPrice) => {
  if (!multiLibrarySource) return '';
  const owner = (rule?.kind === 'exact'
@@ -14914,6 +14978,29 @@ class LayoutFeature extends FeatureBase {
  });
  return;
  }
+ if (starHint && rule.rankType === 'star') {
+   const owner = starOwners.get(rule);
+   if (!owner) return;
+   const sourceTag = multiLibrarySource && starOwners.size > 1 ? `〔${owner.name}〕` : '';
+   for (const variant of PriceRuleMatcher.variantDefinitions) {
+     if (!variant.label.startsWith(starHint.suffix)) continue;
+     const prices = rule.prices?.[variant.key];
+     if (!prices?.round && !prices?.hour) continue;
+     const settleType = prices[preferred] ? preferred : prices.round ? 'round' : 'hour';
+     const unitPrice = prices[settleType];
+     const displayName = starHint.base + variant.label;
+     const selected = Boolean(resolvedStar && resolved.libraryId === owner.id &&
+       resolved.ruleId === rule.id && resolved.variantKey === variant.key);
+     const rate = `¥${unitPrice}/${settleType === 'hour' ? '小时' : '局'}`;
+     suggestions.push({
+       key: `star|${owner.id}|${rule.id}|${variant.key}`, libraryId: owner.id, ruleId: rule.id,
+       displayName, inputValue: displayName, variantKey: variant.key, settleType, unitPrice,
+       meta: [sourceTag, rate, rule.rangeLabel].filter(Boolean).join(' · '),
+       priority: selected ? 1000 : 600, resolved: selected
+     });
+   }
+   return;
+ }
  PriceRuleMatcher.variantDefinitions.forEach(variant => {
  const prices = rule.prices?.[variant.key];
  if (!PriceRuleEngine.hasBillingPrice(prices)) return;
@@ -14944,6 +15031,7 @@ class LayoutFeature extends FeatureBase {
     被当成同一条记录只留下一条（实测只留「星耀包星」）。
     这里补一个字段，供去重那一处读取，不改任何已有行为。 */
  variantKey: variant.key,
+ libraryId: rule.scope,
  settleType: PriceRuleEngine.normalizePositivePrice(prices?.[preferred]) !== null ? preferred : (PriceRuleEngine.normalizePositivePrice(prices?.round) !== null ? 'round' : 'hour'),
  unitPrice: PriceRuleEngine.normalizePositivePrice(prices?.[preferred]) ?? PriceRuleEngine.normalizePositivePrice(prices?.round) ?? PriceRuleEngine.normalizePositivePrice(prices?.hour),
  meta: [sourceTag, `按${rule.rangeLabel}区间`, this.formatServiceSuggestionPrices(prices)].filter(Boolean).join(' · '),
@@ -14980,7 +15068,7 @@ class LayoutFeature extends FeatureBase {
      却只弹出「星耀包星」一条；「低星」「无双」「21」「钻石」同样症状。
      用户报的「候选不能同时全部弹出、只剩下一个包星」就是这个键造成的。
      修法：把 variantKey 并入键。区间候选带 variantKey（上面 push 时写入），
-     精确项目/已解析候选没有这个字段，取空串，键与原行为完全一致 ——
+     已解析的区间候选也使用同一档位键，精确项目的档位键仍取空串，
      所以 8.3.47 修好的「同一条记录用别名命中只留一条」不受影响。 */
  const seen = new Set();
  return suggestions
@@ -14988,7 +15076,7 @@ class LayoutFeature extends FeatureBase {
  .filter(item => !normalizedQuery || item.resolved || item.score > 0)
  .sort((a, b) => (b.priority - a.priority) || (b.score - a.score) || a.displayName.localeCompare(b.displayName, 'zh-CN'))
  .filter(item => {
- const sourceLib = (String(item.meta || '').match(/^〔([^〕]*)〕/) || [])[1] || '';
+ const sourceLib = item.libraryId || (String(item.meta || '').match(/^〔([^〕]*)〕/) || [])[1] || '';
  const key = `${item.ruleId || this.normalizeServiceSuggestQuery(item.displayName)}|${item.settleType || ''}|${item.variantKey || ''}|${sourceLib}`;
  if (seen.has(key)) return false;
  seen.add(key);
@@ -15009,16 +15097,16 @@ class LayoutFeature extends FeatureBase {
  }
  // 同一个规则 ID 的价格、来源标签、别名和输入位置都可能变化。
  const signature = JSON.stringify([this._activeServiceFragment?.itemIndex || 0,
- Boolean(this._activeServiceFragment?.expressionContext), this.normalizeServiceSuggestQuery(query),
+ Boolean(this._activeServiceFragment?.expressionContext), Boolean(this._activeServiceFragment?.multiProject), this.normalizeServiceSuggestQuery(query),
  matches.map(item => [item.key, item.ruleId, item.displayName, item.inputValue, item.settleType, item.unitPrice, item.meta])]);
  if (this.ownsSuggestionSurface() && this._typeSuggestRenderSignature === signature && list.classList.contains('show')) return true;
  this.claimSuggestionSurface('type');
  this._typeSuggestRenderSignature = signature;
  this._typeSuggestActiveIndex = matches.length ? 0 : -1;
- const itemPrefix = this._activeServiceFragment?.expressionContext ? `第${(this._activeServiceFragment.itemIndex || 0) + 1}项 · ` : '';
+ const itemPrefix = this._activeServiceFragment?.expressionContext && (this._activeServiceFragment.multiProject || !matches.every(item => item.variantKey)) ? `第${(this._activeServiceFragment.itemIndex || 0) + 1}项 · ` : '';
  // 说明已在下面按文本转义渲染。量宽时读取实际节点，避免再生成一份未使用的 HTML。
  this.setRenderedHtml(list, matches.map((item, index) =>
- `<div class="type-suggest-item service-rule${index === this._typeSuggestActiveIndex ? ' active' : ''}" data-suggestion-owner="service" data-service-rule="true" data-expression-fragment="${this._activeServiceFragment?.expressionContext ? 'true' : 'false'}" data-suggest-index="${index}" data-type="${this.escapeHtml(item.inputValue)}" data-rule-id="${this.escapeHtml(item.ruleId || '')}" data-settle-type="${this.escapeHtml(item.settleType || '')}" data-unit-price="${this.escapeHtml(item.unitPrice ?? '')}" title="${this.escapeHtml(`${item.displayName} · ${item.meta}`)}">
+ `<div class="type-suggest-item service-rule${index === this._typeSuggestActiveIndex ? ' active' : ''}" data-suggestion-owner="service" data-service-rule="true"${item.variantKey ? ` data-range-library="${this.escapeHtml(item.libraryId || '')}"` : ''} data-expression-fragment="${this._activeServiceFragment?.expressionContext ? 'true' : 'false'}" data-suggest-index="${index}" data-type="${this.escapeHtml(item.inputValue)}" data-rule-id="${this.escapeHtml(item.ruleId || '')}" data-settle-type="${this.escapeHtml(item.settleType || '')}" data-unit-price="${this.escapeHtml(item.unitPrice ?? '')}" title="${this.escapeHtml(`${item.displayName} · ${item.meta}`)}">
  <span class="type-suggest-name">${this.escapeHtml(item.displayName)}</span>
  <span class="type-suggest-meta">${this.escapeHtml(`${itemPrefix}${item.meta}`)}</span>
  </div>`
@@ -15029,7 +15117,27 @@ class LayoutFeature extends FeatureBase {
    而说明尾部正是「来自「XX价」」—— 来源被省略号吃掉就失去意义。
    见 CSS 里 .is-single 的说明。 */
  list.classList.toggle('is-single', matches.length === 1);
+ if (matches.some(item => item.variantKey)) this.keepRangeSuggestionsVisible();
  return true;
+ }
+
+ // 手机键盘升起后，仅补足被挡住的高度。输入框留在视口内，长列表自身仍可滚动。
+ keepRangeSuggestionsVisible() {
+ const input = this.el.inputs?.type;
+ if (!this.app.desk?.mobile.matches || document.activeElement !== input) return;
+ this.scheduleUiTask('fitRangeSuggestions', () => {
+   const list = this.el.typeSuggestList;
+   if (document.activeElement !== input || !this.ownsSuggestionSurface() || !list?.querySelector('[data-range-library]')) return;
+   const viewport = window.visualViewport;
+   const top = viewport?.offsetTop || 0;
+   const bar = this.el.floatingActionBar;
+   const footer = bar?.classList.contains('show') ? bar.getBoundingClientRect().top : Infinity;
+   const bottom = Math.min(top + (viewport?.height || innerHeight), footer);
+   const overflow = list.getBoundingClientRect().bottom + 8 - bottom;
+   if (overflow <= 0) return;
+   const distance = Math.min(overflow, input.getBoundingClientRect().top - top - 8);
+   if (distance > 0) window.scrollBy({ top: Math.ceil(distance), behavior: 'instant' });
+ });
  }
 
  /* 【8.3.46】把「两行装不下」的候选说明放宽到 3 行。
@@ -15204,8 +15312,18 @@ class LayoutFeature extends FeatureBase {
  const activeLibrary = this.priceLibraryStore.getActiveLibrary(this.priceLibraries);
  const fragment = this.getSuggestionContext(this.el.inputs?.type?.value || '', this.el.inputs?.type?.selectionStart);
  const rawBefore = String(fragment.query || '').trim();
- if (activeLibrary && ruleId) this.app.priceRuleEditorFeature.selectTemporaryRule(rawBefore, inputValue, settleType, ruleId);
- if (fragment.expressionContext) this.replaceActiveServiceFragment(inputValue);
+ if (activeLibrary && ruleId) {
+   // 复制、导入的库中规则 ID 可能相同，区间卡直接使用生成候选时的所属库。
+   if (!item.dataset.rangeLibrary) this.app.priceRuleEditorFeature.selectTemporaryRule(rawBefore, inputValue, settleType, ruleId);
+   PriceRuleMatcher.selectRangeSource(inputValue, item.dataset.rangeLibrary, ruleId);
+ }
+ if (fragment.expressionContext) {
+   // 明确点选单个区间价才撤掉本项手填价，普通打字不覆盖手填价。
+   if (item.dataset.rangeLibrary) {
+     this.priceMemoryFeature.releaseRangeOverride(fragment);
+   }
+   this.replaceActiveServiceFragment(inputValue);
+ }
  else {
  this.app.autoPriceFeature?.setMode(settleType);
  this.applyTypeSuggestion(inputValue, { emitInput: true });
@@ -15416,7 +15534,8 @@ class PriceQuickPickFeature extends FeatureBase {
 
  triggerTypeSuggest() {
  try {
- if (this.priceMemoryFeature.isServicePriceLinking()) return false;
+ if (this.priceMemoryFeature.isServicePriceLinking() || this.app.autoPriceFeature?.linkedRangeMode() ||
+     this.app.fieldProvenance?.get('autoUnitPrice')?.meta?.rangeRule) return false;
  const unitPriceEl = this.app.getElement('autoUnitPrice');
  const unitPrice = unitPriceEl ? parseFloat(unitPriceEl.value) : null;
  if (!unitPrice || !Number.isFinite(unitPrice) || unitPrice <= 0) {
@@ -18937,6 +19056,19 @@ class PriceMemoryFeature extends FeatureBase {
  return this.scheduleServicePriceMatch();
  }
 
+ hasExpressionOverride() { return Boolean(this._expressionManualPrices?.size); }
+
+ releaseRangeOverride(fragment) {
+   if (fragment.multiProject) {
+     this._expressionManualPrices?.delete(fragment.itemIndex);
+     this._expressionManualPriceScope?.delete(this.normalizeManualNameKey(fragment.query));
+     return;
+   }
+   this.clearExpressionManualPrices();
+   this.clearServicePriceManualOverride();
+   if (!this.app.autoPriceFeature.linkedRangeMode()) this.setInputValue('autoUnitPrice', '', { source: 'priceRule' });
+ }
+
  clearServicePriceManualOverride() {
  this._servicePriceState.manualPriceActive = false;
  this._servicePriceState.manualOverrideKey = '';
@@ -18985,19 +19117,23 @@ class PriceMemoryFeature extends FeatureBase {
  this._servicePriceState.appliedSignature = signature;
  this._servicePriceState.appliedPrice = match.unitPrice;
  this._servicePriceState.appliedSettleType = match.settleType;
- this.serviceSuggestionFeature?.renderServiceRuleSuggestions(serviceValue);
+ if (document.activeElement === this.el.inputs.type || match.matchedVariant === '精确项目') {
+   this.serviceSuggestionFeature?.renderServiceRuleSuggestions(serviceValue);
+ }
  return true;
  }
  this._servicePriceLinking = true;
  try {
  this.serviceSuggestionFeature?.clearSoftTypeSuggestion({ keepValue: true });
  this.app.autoPriceFeature?.setMode(match.settleType);
- this.setInputValue('autoUnitPrice', match.unitPrice, { emitInput: true, source: 'priceRule', meta: { serviceKey: currentKey, signature } });
+ this.setInputValue('autoUnitPrice', match.unitPrice, { emitInput: true, source: 'priceRule', meta: { serviceKey: currentKey, signature, rangeRule: match.matchedVariant !== '精确项目' } });
  this._servicePriceState.appliedKey = currentKey;
  this._servicePriceState.appliedSignature = signature;
  this._servicePriceState.appliedPrice = match.unitPrice;
  this._servicePriceState.appliedSettleType = match.settleType;
- this.serviceSuggestionFeature?.renderServiceRuleSuggestions(serviceValue);
+ if (document.activeElement === this.el.inputs.type || match.matchedVariant === '精确项目') {
+   this.serviceSuggestionFeature?.renderServiceRuleSuggestions(serviceValue);
+ }
  return true;
  } finally {
  this._servicePriceLinking = false;
@@ -19029,6 +19165,10 @@ class PriceMemoryFeature extends FeatureBase {
  const value = this.priceMemoryStore.normalizePrice(priceEl?.value);
  const provenance = this.fieldProvenance?.get?.('autoUnitPrice');
  const protectedSource = !provenance || provenance.source !== 'priceRule';
+ // 独立段位服务切换计价单位后重新取价，避免拿每局价乘小时数。
+ if (provenance?.meta?.rangeRule && !protectedSource && !this.isExpressionServiceInput()) {
+   return this.scheduleServicePriceMatch();
+ }
  this.cancelServicePriceMatch();
  this._servicePriceState.manualPriceActive = value !== null && protectedSource;
  this._servicePriceState.manualOverrideKey = value !== null && protectedSource ? (serviceKey || '__manual__') : '';
@@ -19228,6 +19368,9 @@ class PriceMemoryFeature extends FeatureBase {
  const unitPrice = this.priceMemoryStore.normalizePrice(this.getElement('autoUnitPrice')?.value);
  const settleType = this.getCurrentAutoPriceSettleType();
  if (unitPrice !== null) {
+ // 仅填服务与总价时也不把自动取到的区间价再存成同名精确项目。
+ const source = this.fieldProvenance?.get('autoUnitPrice');
+ if (source?.source === 'priceRule' && source.meta.rangeRule) return;
  const lookup = this.app.priceLibraries
  ? this.priceLibraryStore.findLookupItemWithOwner(this.app.priceLibraries, serviceType, settleType)
  : null;
@@ -19617,6 +19760,7 @@ class PriceMemoryFeature extends FeatureBase {
  else this.inputFlowFeature.setInputValue(key, '', { source: 'reset' });
  });
 
+ this.priceMemoryFeature.resetServicePriceMatchState();
  this.resetAutoPriceState();
  this.inputFlowFeature.initClearButtons();
  this.orderFlow.resetResults();
@@ -21353,6 +21497,7 @@ class OrderDraftSnapshotCoordinator {
  project?.serviceRaw,
  project?.serviceDisplay,
  project?.matchedRuleId,
+ project?.matchedAlias,
  project?.matchedVariant,
  project?.baseUnitPrice ?? project?.unitPrice,
  project?.effectiveUnitPrice,
@@ -21599,8 +21744,43 @@ class AutoPriceFeature extends FeatureBase {
  }
  }
 
+ linkedRangeMode() {
+   if (!this._expressionActive || this.projects.length !== 1) return '';
+   const owner = this.fieldProvenance?.get('autoUnitPrice');
+   return owner?.source === 'priceRule' && owner.meta.rangeExpression &&
+     owner.value === this.getElement('autoUnitPrice')?.value ? this.mode : '';
+ }
+
+ // 单项区间服务显示实际使用的库价。静默回填，避免触发反向按价查名
+ // 或把库价登记成手填价。多项共用一个框时不显示其中一项的库价。
+ syncRangeUnitPrice(project = null) {
+   const input = this.getElement('autoUnitPrice');
+   if (!input) return;
+   const owner = this.fieldProvenance?.get('autoUnitPrice');
+   const linked = owner?.source === 'priceRule' && owner.meta.rangeExpression && input.value === owner.value;
+   if (project?.priceSource === 'manualOverride' && document.activeElement !== input) {
+     // 改回曾手动定价的项目时，框内金额也要回到该项目原先的手填价。
+     if (Number(input.value) !== project.baseUnitPrice && this.priceMemoryFeature.hasExpressionOverride()) {
+       this.inputFlowFeature.setInputValue('autoUnitPrice', project.baseUnitPrice, { source: 'manual' });
+     }
+     return;
+   }
+   if (!project || project.priceSource !== 'library' || !project.matchedVariant || project.matchedVariant === '精确项目') {
+     if (linked) this.inputFlowFeature.setInputValue('autoUnitPrice', '', { source: 'priceRule' });
+     return;
+   }
+   // 同名手填价已由表达式引擎优先采用。换星数后，不能继续显示上一项的手填价。
+   if (input.value && !linked && !this.priceMemoryFeature.hasExpressionOverride()) return;
+   if (!input.value && owner?.source === 'manual' && document.activeElement === input) return;
+   this.reflectMode(project.quantityMode);
+   this.inputFlowFeature.setInputValue('autoUnitPrice', project.baseUnitPrice, {
+     source: 'priceRule', meta: { rangeExpression: true, ruleId: project.matchedRuleId }
+   });
+ }
+
  clearExpressionState({ clearProjects = false, clearAutoFields = false, convertProjects = false, keepManualPrices = false } = {}) {
  this.cancelExpressionSync();
+ this.syncRangeUnitPrice();
  const owned = this.isExpressionOwned();
  if (convertProjects && owned) {
  this.projects = this.projects.map(project => ({ ...project, entrySource: 'manual', sourceExpression: '' }));
@@ -21650,6 +21830,14 @@ class AutoPriceFeature extends FeatureBase {
  const raw = String(this.getElement('type')?.value || '').trim();
  const candidate = ProjectExpressionEngine.looksLikeExpression(raw);
  const wasExpressionActive = this._expressionActive;
+ const sourceChanged = wasExpressionActive && this.normalizeExpressionSource(raw) !== this._expressionSource;
+ if (sourceChanged) {
+   this.syncRangeUnitPrice();
+   const duration = this.getElement('duration');
+   if (duration?.value && this.fieldProvenance?.isOwnedBy('duration', ['combinedExpression'], duration.value)) {
+     this.setExpressionDuration('');
+   }
+ }
  // 8.3.25：服务类型框被清空 = 这一单结束，逐项手输单价锚定表必须立即作废。
  // 注意这里要单独处理：清空后 candidate 为 false，若当前又不在表达式态，
  // 下面的流程会直接 return false，根本走不到 clearExpressionState，
@@ -21689,7 +21877,7 @@ class AutoPriceFeature extends FeatureBase {
  this.setNote('');
  this.setDurationNote('');
  }
- if (this._expressionActive && this.normalizeExpressionSource(raw) !== this._expressionSource) {
+ if (sourceChanged && this._expressionActive) {
  // 8.3.25：服务类型串发生变化时重建表达式状态，并决定是否保留已登记的逐项手输单价。
  // 8.3.27：这里改造为「按语义逐条判定」，不再只依赖 isExpressionManualPricesCompatible：
  //   · raw 为空 —— 用户正在清空（改时长的必经瞬间）。保留粘滞价，由作废标记把关；
@@ -21778,6 +21966,7 @@ class AutoPriceFeature extends FeatureBase {
     另注：getLookupPriceLibraries 在「只有一个库」时会原样返回、
     不额外包装，所以单库场景的行为与改动前逐字一致。 */
  const resolved = ProjectExpressionEngine.resolve(this.getLookupPriceLibraries(), raw, {
+ rangeMode: this.linkedRangeMode(),
  manualPrices: this.priceMemoryFeature?.getExpressionManualPrices?.(raw) || [],
  preferredMode: this.mode
  });
@@ -21813,6 +22002,7 @@ class AutoPriceFeature extends FeatureBase {
  commitCombinedExpression(resolved) {
  if (!resolved?.ok) return false;
  this.projects = resolved.projects;
+ this.syncRangeUnitPrice(this.projects.length === 1 ? this.projects[0] : null);
  this.currentDraft = null;
  this._expressionActive = true;
  this._expressionSource = resolved.source;
@@ -21925,6 +22115,7 @@ class AutoPriceFeature extends FeatureBase {
  matchedRuleId: match.ok ? match.matchedRuleId : '',
  matchedRuleLabel: match.ok ? match.matchedRuleLabel : '',
  matchedVariant: match.ok ? match.matchedVariant : '',
+ matchedAlias: match.ok ? match.matchedAlias : '',
  unitPrice,
  priceSource,
  libraryId: match.ok ? match.libraryId : String(this.getLookupLibrary()?.id || ''),
@@ -22249,7 +22440,7 @@ class AutoPriceFeature extends FeatureBase {
  return true;
  }
 
- setMode(mode) {
+ reflectMode(mode) {
  const nextMode = mode === 'hour' ? 'hour' : 'round';
  const changed = this.mode !== nextMode;
  if (changed) {
@@ -22260,6 +22451,11 @@ class AutoPriceFeature extends FeatureBase {
  [['apModeRound', 'round'], ['apModeHour', 'hour']].forEach(([id, value]) => {
  this.getElement(id)?.classList.toggle('active', this.mode === value);
  });
+ return changed;
+ }
+
+ setMode(mode) {
+ const changed = this.reflectMode(mode);
  // 8.3.26：切「局数 / 小时」后必须让整串表达式按新单位重算一次。
  // 手输单价的项目（如「1h + 每局25」）单价不变、但结算数量随单位改变，
  // 不重算就会出现「切了按钮总价纹丝不动」的假象。
@@ -22310,6 +22506,11 @@ class AutoPriceFeature extends FeatureBase {
  handleOrderModeChanged(mode) {
  this.invalidateDraftSnapshot('order-mode-changed');
  if (Number(mode) === 2) {
+   this.syncRangeUnitPrice();
+   const owner = this.fieldProvenance?.get('autoUnitPrice');
+   if (owner?.source === 'priceRule' && owner.meta.rangeRule && owner.value === this.getElement('autoUnitPrice')?.value) {
+     this.inputFlowFeature.setInputValue('autoUnitPrice', '', { source: 'reset' });
+   }
    this.surchargeFeature?.renderFeePanel(null);
    if (this.surchargeFeature?.ownsSuggestionSurface()) this.surchargeFeature.hideSharedSuggestions();
  }
@@ -22321,7 +22522,10 @@ class AutoPriceFeature extends FeatureBase {
  return true;
  }
  if (this._expressionActive && this.isExpressionOwned()) {
- if (this.normalizeExpressionSource() === this._expressionSource) return this.syncUI();
+ if (this.normalizeExpressionSource() === this._expressionSource) {
+   this.syncRangeUnitPrice(this.projects.length === 1 ? this.projects[0] : null);
+   return this.syncUI();
+ }
  this.clearExpressionState({ clearProjects: true, clearAutoFields: true });
  }
  if (this.scheduleCombinedExpressionSync(0)) return true;

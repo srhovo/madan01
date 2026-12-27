@@ -8,7 +8,7 @@ assert.ok(html.includes("this.prefix = 'pw_madan01_';"));
 assert.doesNotMatch(html,/pw_ultimate_|update-checker\.js|analytics\.js|<script\b[^>]*\bsrc=/i);
 assert.ok(!fs.existsSync('version.json'));
 const scripts=['settlement-build.js','gift-combo.js','gift-fill-ui.js','price-alias.js','price-alias-ui.js',
- 'rule-id-stability.js','history-refill.js','multi-library.js','season-pair-switch.js',
+ 'rule-id-stability.js','star-ranges.cjs','history-refill.js','multi-library.js','season-pair-switch.js',
  'amount-property.js','percent-card.js','wechat-jump.cjs','preview-boundaries.js','name-review.cjs',
  'duration.cjs','workload-check.cjs','workload-import.cjs','nickname-storage.cjs','name-pure-regression.cjs'];
 const checks=[['tools/build-inline-chunks.js','--check'],['tools/sync-settlement.js','--check'],

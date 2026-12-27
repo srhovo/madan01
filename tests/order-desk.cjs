@@ -406,6 +406,147 @@ async function pricing(){
  await tap('pickPrice');await is('pmTabGift');await click('.pick-gift');
  await is('deskSheet',false);assert.ok(['30','10'].includes(await val('autoUnitPrice')));
 }
+async function starRanges(){
+ await init(360,800,true);
+ // 从空库通过真实表单建区间，覆盖存盘、重新载入、联想、触控回填和实际金额。
+ await tap('pickPrice');await click('#pmTabs [data-tab="range"]');await tap('pmRangeToggleBtn');
+ await fill({pmRangeAlias:'低星、入门',pmRangeMinStar:'0',pmRangeMaxStar:'20',
+   pmRangeNormalRound:'12',pmRangeCarryRound:'18',pmRangeCarryHour:'60',pmRangeStarRound:'23'});
+ await tap('pmRangeSaveBtn');await checkText('pmRangeList',/0-20星/);
+ await tap('pmRangeToggleBtn');
+ await fill({pmRangeMinStar:'21',pmRangeMaxStar:'40',pmRangeCarryHour:'72'});
+ await tap('pmRangeSaveBtn');await checkText('pmRangeList',/21-40星/);await close();
+ await page.reload();await page.waitForFunction(()=>window.orderCalculator?._initialized);
+ const rows=el('#typeSuggestList.show [data-service-rule="true"]');
+ const enter=async value=>{
+   await id('type').fill(value);await wait(175);
+   return rows.evaluateAll(nodes=>nodes.map(n=>n.dataset.type).sort());
+ };
+ const choose=async name=>{
+   const item=rows.filter({hasText:name});
+   assert.equal(await item.count(),1,name);
+   await item.tap();await wait(160);
+   await is('typeSuggestList',false);
+ };
+ const check=async (type,price,total,mode='round')=>{
+   assert.deepEqual(await Promise.all(['type','autoUnitPrice','totalPrice'].map(val)),[type,price,total]);
+   assert.equal(await el('#apMode'+(mode==='hour'?'Hour':'Round')+'.active').count(),1);
+ };
+ const target='1h+2局19星包c';
+ assert.deepEqual(await enter(target),['19星包c']);
+ await checkText('typeSuggestList',/0-20星/);
+ assert.equal(await rows.first().getAttribute('data-unit-price'),'18');
+ await choose('19星包c');await check(target,'18','90');
+ assert.equal(await val('duration'),'1h+2局');
+ assert.equal(await txt('dockTotal'),'90');
+ assert.deepEqual(await page.evaluate(()=>orderCalculator.orderProjects.map(p=>[p.serviceRaw,p.priceSource,p.matchedVariant,p.billingQuantity])),[['19星包c','library','包c',5]]);
+ await checkText('orderOutput',/19星包c/);
+ const all=n=>['包星','包c','普排'].map(s=>n+'星'+s).sort();
+ for(const n of ['0','1','9','19','20']){
+   assert.deepEqual(await enter('1h+2局'+n+'星'),all(n));
+   await check('1h+2局'+n+'星','','');
+ }
+ assert.deepEqual(await enter('1h+2局19'),all('19'));
+ assert.deepEqual(await enter('1h+2局19星包'),['19星包c','19星包星']);
+ await widthCheck('区间候选');
+ await choose('19星包c');await check(target,'18','90');
+ assert.deepEqual(await enter('1h+2局20星包c'),['20星包c']);
+ await check('1h+2局20星包c','18','90');
+ assert.deepEqual(await enter('1h+2局21星'),['21星包c']);
+ await choose('21星包c');await check('1h+2局21星包c','72','120','hour');
+ assert.deepEqual(await enter('1h+2局21星包星'),[]);
+ await check('1h+2局21星包星','','','hour');
+ await checkText('priceSubtotalNote',/没有设置「包星」价格/);
+ assert.deepEqual(await enter('1h+2局41星包c'),[]);
+ await check('1h+2局41星包c','','','hour');
+ await checkText('priceSubtotalNote',/检查是否覆盖 41 星/);
+ await tap('diyLayoutBtn');
+ assert.deepEqual(await enter('１ｈ＋２局王者１９星包Ｃ'),['王者19星包c']);
+ await choose('王者19星包c');await check('１ｈ＋２局王者19星包c','18','90');
+ assert.deepEqual(await enter('1h19星包c'),['19星包c']);
+ await check('1h19星包c','60','60','hour');
+ await enter('1h19星包c+2局19星普');
+ await choose('19星普排');await check('1h19星包c+2局19星普排','','84','hour');
+ assert.deepEqual(await enter('2局19星普排+1h21星包'),['21星包c']);
+ await page.keyboard.press('Enter');await wait(180);
+ await check('2局19星普排+1h21星包c','','96','hour');
+ await enter('');await enter(target);await fill({autoUnitPrice:'25'});
+ await check(target,'25','125');
+ await enter('2局19星包c');await check('2局19星包c','25','50');
+ await choose('19星包c');await check('2局19星包c','18','36');
+ await click('[data-expand="surcharge"]');
+ await fill({surcharge:'50%',discount:'8',peiPei:'甲 乙'});
+ assert.equal(await val('totalPrice'),'54');assert.equal(await txt('dockTotal'),'86.4');
+ await tap('floatingClearAllBtn');await check('','','');
+ await enter('19星包c');await choose('19星包c');await check('19星包c','18','');
+ await tap('apModeHour');await wait(140);await check('19星包c','60','','hour');
+ await tap('apModeRound');await wait(140);await check('19星包c','18','');
+ await enter('1h+2局低星包c');await check('1h+2局低星包c','18','90');
+ await enter(target);await check(target,'18','90');
+ await fill({totalPrice:'113'});await check(target,'','113');
+ await tap('floatingClearAllBtn');await check('','','');
+ assert.deepEqual(await page.evaluate(()=>window.foreignStorage),[]);
+}
+async function rangeSources(){
+ await init(390,844,true);
+ // 重叠的区间可能来自复制的库，连规则 ID 都一样。用两套不同价格核对点击归属。
+ await page.evaluate(()=>{
+   const app=window.orderCalculator;
+   app.priceLibraries=app.priceLibraryStore.normalizeData({activeLibraryId:'a',mergedLibraryIds:['a','b'],
+     libraries:['常驻','赛季'].map((name,i)=>({
+       name,id:i?'b':'a',rules:[{id:'shared',kind:'rankRange',rankType:'star',minStar:0,maxStar:20,
+         rangeLabel:'0-20星',alias:'低星',prices:{carry:i?{round:25,hour:81}:{round:18,hour:60},
+         normal:{round:13+i},starGuarantee:i?{hour:78}:{round:21}}}],
+       surcharges:i?[]:[{id:'night',name:'夜场',enabled:true,keywords:['夜场'],prices:{round:5}}]
+     }))
+   });
+ });
+ const enter=async value=>{await id('type').fill(value);await wait(160)};
+ const choose=async (library,price)=>{
+   const row=el('#typeSuggestList.show [data-range-library="'+library+'"]');
+   assert.equal(await row.count(),1);
+   assert.equal(await row.getAttribute('data-unit-price'),price);
+   await row.tap();await wait(200);
+ };
+ const check=async (price,total,library)=>{
+   assert.equal(await val('autoUnitPrice'),price);
+   assert.equal(await val('totalPrice'),total);
+   assert.equal(await page.evaluate(()=>orderCalculator.orderProjects[0]?.libraryId),library);
+ };
+ await id('type').tap();await page.setViewportSize({width:390,height:335});
+ for(const key of ['1h','+2局','19','星']){await page.keyboard.insertText(key);await wait(90)}
+ const box=await id('typeSuggestList').boundingBox();
+ assert.ok(box&&box.y+box.height<=335,'键盘弹出后候选超出可视区域 '+JSON.stringify(box));
+ assert.ok((await id('type').boundingBox()).y>=0);
+ await page.keyboard.insertText('包c');await wait(200);
+ await checkText('typeSuggestList',/常驻/);await checkText('typeSuggestList',/赛季/);
+ await check('18','90','a');
+ await choose('b','25');await check('25','125','b');
+ await page.setViewportSize({width:390,height:844});
+ await tap('apModeHour');await wait(180);await check('81','135','b');
+ await tap('apModeRound');await wait(180);await check('25','125','b');
+ await enter('1h+2局18星包c');await check('18','90','a');
+ await enter('1h+2局19星包c');await check('25','125','b');
+ await tap('floatingClearAllBtn');
+ await enter('1h+2局19星包c');await check('18','90','a');
+ await choose('b','25');await enter('1h+2局19星包c+2局10星包c');
+ assert.equal(await val('totalPrice'),'161');
+ await choose('b','25');assert.equal(await val('totalPrice'),'175');
+ await enter('1h+2局19星包星');await choose('b','78');await check('78','130','b');
+ await tap('mode2Btn');assert.equal(await val('autoUnitPrice'),'');
+ await tap('mode1Btn');await tap('floatingClearAllBtn');
+ await enter('2局19星包c');await fill({autoUnitPrice:'30'});await check('30','60','a');
+ await enter('2局18星包c');await check('18','36','a');
+ await enter('2局19星包c');await check('30','60','a');
+ await choose('a','18');await check('18','36','a');
+ await fill({surcharge:'夜场@低星包c'});await check('18','46','a');
+ await fill({surcharge:'夜场@19星包c'});await check('18','46','a');
+ await tap('floatingClearAllBtn');
+ await enter('2局19星包c');await choose('b','25');
+ await page.evaluate(()=>{const app=orderCalculator;app.priceLibraries.mergedLibraryIds=['a'];app.priceMemoryFeature.refreshServicePriceMatchAfterLibraryChange()});
+ await wait(210);await check('18','36','a');
+ assert.deepEqual(await page.evaluate(()=>window.foreignStorage),[]);
+}
 async function libraries(){
  await init(390,844);
  await tap('pickBoss');await tap('bossNew');await fill({bossNameInput:'小鱼',bossPaiDanInput:'阿雪',bossDiscountInput:'8'});await tap('addBossBtn');
@@ -580,7 +721,7 @@ async function names(){
 (async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
  try{
-   for(const f of [layouts,fields,locks,roster,rosterLong,accounting,pricing,libraries,helpers,messages,management,names]){
+   for(const f of [layouts,fields,locks,roster,rosterLong,accounting,pricing,starRanges,rangeSources,libraries,helpers,messages,management,names]){
      if(process.env.CASE && !process.env.CASE.split(',').includes(f.name))continue;
      try{await f();console.log('PASS',f.name)}catch(e){errors.push(f.name+' '+e.stack);console.error(f.name,e.message);}
    }
