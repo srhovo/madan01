@@ -4,7 +4,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=requ
 const base=process.argv[2], trial=process.argv[3]||'index.html';
 if(!base)throw Error('需要提供基线 HTML 路径');
 const files=[base,trial].map(file=>fs.readFileSync(file));
-const runs=30;
+const runs=Number(process.argv[4]??30);
+assert.ok(Number.isSafeInteger(runs)&&runs>0,'每个版本的测量次数应为正整数');
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
  const times=[[],[]], errors=[];
@@ -40,7 +41,8 @@ const runs=30;
   assert.deepEqual(errors,[]);
   for(let j=0;j<2;j++){
    const sorted=times[j].sort((x,y)=>x-y);
-   console.log(j?'验收版':'基线',files[j].length,'bytes',runs,'次，P50',sorted[14].toFixed(1),'ms，P90',sorted[26].toFixed(1),'ms');
+   const percentile=q=>sorted[Math.ceil(runs*q)-1].toFixed(1);
+   console.log(j?'验收版':'基线',files[j].length,'bytes',runs,'次，P50',percentile(0.5),'ms，P90',percentile(0.9),'ms');
   }
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

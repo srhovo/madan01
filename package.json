@@ -1,6 +1,6 @@
 {
   "name": "madan01",
-  "version": "8.4.58-test.2",
+  "version": "8.4.58-test.3",
   "private": true,
   "description": "码单器独立验收环境。单文件应用，依赖仅用于本地测试。",
   "devDependencies": {

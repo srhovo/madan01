@@ -89,6 +89,120 @@ async function discountWidth(w){
  for(const data of await check())assert.ok(data.available>=data.needed,w+' 折扣数值被裁切 '+JSON.stringify(data));
  await fill({discount:'',discountOverlay:''});
 }
+// Keep compact-mode field hints readable without consuming an extra row on a phone.
+async function checkFieldLayout(w,simple){
+ const info=await page.evaluate(()=>{
+   const box=e=>e.getBoundingClientRect(), byId=k=>document.getElementById(k);
+   const inputs=['boss','paiDan','peiPei','discount','type','totalPrice','duration','surcharge','note'].map(byId);
+   const starts=inputs.filter(n=>n.offsetWidth).map(n=>box(n).x+parseFloat(getComputedStyle(n).paddingLeft));
+   const hint=document.querySelector('.service-example'),frame=box(byId('type'));
+   const whole=[...hint.children].every(n=>{
+     const r=box(n);
+     return r.width>0&&r.left>=frame.left&&r.right<=frame.right&&r.top>=frame.top&&r.bottom<=frame.bottom;
+   });
+   const buttons=[...document.querySelectorAll('.quick-options [data-expand],#durationCalcBtn')].filter(n=>n.offsetWidth);
+   const centers=buttons.map(n=>box(n).top+box(n).height/2);
+   const flags=[...document.querySelectorAll('.optional-field>label')].filter(n=>getComputedStyle(n,'::after').content.includes('选填')).map(n=>n.htmlFor);
+   return {starts,flags,whole,centers};
+ });
+ assert.ok(Math.max(...info.starts)-Math.min(...info.starts)<1,w+' 输入框起点不一致 '+info.starts);
+ assert.ok(info.whole,w+' 服务类型示例显示不完整');
+ assert.deepEqual(info.flags,simple?[]:['discount','discountOverlay','surcharge','note']);
+ if(simple){
+   assert.equal(info.centers.length,4);
+   assert.ok(Math.max(...info.centers)-Math.min(...info.centers)<1,w+' 时长、加价、备注和计算没有排在同一行');
+ }
+}
+async function fields(){
+ await init(320,750,true);
+ const example='例如：1.5h+2局星耀包c+1h23min鹅鸭杀';
+ const hint=el('.service-example'),label=()=>el('label[for="type"]').textContent();
+ const placeholders=()=>el('#primaryFieldsContainer :is(input,textarea)[placeholder]').evaluateAll(nodes=>nodes.map(n=>[n.id,n.placeholder]));
+ const initial=await placeholders();
+ assert.equal(await label(),'服务类型');assert.equal(await id('type').getAttribute('placeholder'),example);
+ assert.equal(await hint.textContent(),example);
+ for(const k of ['discount','discountOverlay','surcharge','note'])assert.equal(await id(k).getAttribute('aria-description'),'选填');
+ await tap('type');assert.equal(await focus(),'type');
+ const y=await id('totalPrice').evaluate(n=>n.offsetTop);
+ await id('type').fill('星耀包c');assert.ok(!await hint.isVisible());
+ assert.equal(await id('totalPrice').evaluate(n=>n.offsetTop),y);
+ await click('.input-clear-btn[data-target="type"]');assert.ok(await hint.isVisible());
+ await tap('diyLayoutBtn');assert.deepEqual(await placeholders(),initial);
+ // Real touch dispatches blur before mouseup. An empty row must not move the next target.
+ for(const key of ['duration','surcharge','note','duration']){
+   await el('[data-expand="'+key+'"]').tap();
+   assert.equal(await focus(),key);
+ }
+ await wait(260);await is('surcharge',false);await is('note',false);await is('duration');
+ await id('duration').blur();await wait(260);await is('duration',false);
+ await fill({totalPrice:'100'});await is('priceSource',false);
+ await click('[data-expand="note"]');assert.equal(await focus(),'note');
+ await fill({note:'试单'});await tap('diyLayoutBtn');await is('priceSource');
+ await tap('diyLayoutBtn');assert.equal(await val('note'),'试单');await is('note');
+ await tap('mode2Btn');assert.equal(await label(),'礼物');
+ assert.equal(await id('type').getAttribute('placeholder'),'如 同心结+6满天星');assert.ok(!await hint.isVisible());
+ await is('durationCalcBtn',false);await is('giftDiscountNote',false);
+ await tap('discount');await is('giftDiscountNote',false);await fill({discount:'8'});
+ await is('giftDiscountNote');assert.equal(await txt('dockTotal'),'100');
+ await click('[data-expand="surcharge"]');assert.equal(await focus(),'surcharge');
+ assert.equal(await id('surcharge').getAttribute('placeholder'),'填写每人扣款金额');
+ await fill({surcharge:'99'});await is('feePanel');await checkText('surchargeStatus',/超出/);
+ await tap('mode1Btn');assert.equal(await label(),'服务类型');assert.ok(await hint.isVisible());
+ assert.equal(await id('type').getAttribute('placeholder'),example);
+ assert.equal(await id('surcharge').getAttribute('placeholder'),'金额、百分比或关键词');
+ await is('giftDiscountNote',false);await is('durationCalcBtn');
+ await tap('pickPrice');await tap('pmNew');await is('pmServiceAliases');
+ assert.equal(await el('#pmAliasesLabel .optional-caption').isVisible(),false);
+ await close();await tap('diyLayoutBtn');await tap('pickPrice');
+ if(!await id('pmServiceAliases').isVisible())await tap('pmNew');
+ assert.ok(await el('#pmAliasesLabel .optional-caption').isVisible());
+ assert.deepEqual(await page.evaluate(()=>window.foreignStorage),[]);
+}
+async function locks(){
+ const names={boss:'下雪',paiDan:'风雪',peiPei:'小澈 弯月'};
+ const controls={boss:'lockBossBtn',paiDan:'lockPaiDanBtn',peiPei:'lockPeiPeiBtn'};
+ const restore=k=>'.name-clear[data-target="'+k+'"]';
+ for(const [w,simple] of [[320,true],[390,false],[1024,true]]){
+   await init(w,844,w===320);
+   if(simple)await tap('diyLayoutBtn');
+   await fill(names);
+   const positions=()=>page.evaluate(()=>['lockBossBtn','lockPaiDanBtn','lockPeiPeiBtn','extractTriggerBtn','type'].map(k=>{
+     const {x,y,width,height}=document.getElementById(k).getBoundingClientRect();
+     return [x+scrollX,y+scrollY,width,height];
+   }));
+   const start=await positions();
+   for(const [, ,width,height] of start.slice(0,3))assert.ok(width>=44&&height>=44);
+   for(const [k,b] of Object.entries(controls)){
+     assert.equal(await id(b).getAttribute('aria-pressed'),'false');await tap(b);
+     assert.equal(await id(b).getAttribute('aria-pressed'),'true');
+     assert.ok((await id(b).getAttribute('aria-description')).includes(names[k]));
+     assert.equal(await el(restore(k)).isVisible(),false);
+     assert.deepEqual(await positions(),start,w+' 锁定 '+k+' 后位置变化');
+   }
+   assert.equal(await el('.lock-info').count(),0);
+   await fill({boss:'临时老板',paiDan:'临时派单',peiPei:'临时陪陪'});
+   for(const k of Object.keys(controls)){
+     assert.equal(await el(restore(k)).textContent(),'还原');await click(restore(k));
+     assert.equal(await val(k),names[k]);
+   }
+   await fill({boss:'临时',paiDan:'临时',peiPei:'临时'});
+   await tap(w<=768?'floatingClearAllBtn':'clearAllBtn');
+   for(const k of Object.keys(controls))assert.equal(await val(k),names[k]);
+   await page.reload();await page.waitForFunction(()=>window.orderCalculator?._initialized);await wait(150);
+   for(const [k,b] of Object.entries(controls)){
+     assert.equal(await val(k),names[k]);assert.equal(await id(b).getAttribute('aria-pressed'),'true');
+     await tap(b);assert.equal(await id(b).getAttribute('aria-pressed'),'false');assert.equal(await val(k),names[k]);
+     assert.equal(await el(restore(k)).textContent(),'清空');
+   }
+   assert.deepEqual(await positions(),start);
+   await click(restore('boss'));await tap('lockBossBtn');await fill({boss:'临时'});
+   await click(restore('boss'));assert.equal(await val('boss'),'');
+   await widthCheck(w+' 锁定和还原');
+   assert.deepEqual(await page.evaluate(()=>window.foreignStorage),[]);
+ }
+}
+
+
 async function layouts(){
  for(const [w,h] of [[320,640],[360,800],[390,844],[430,932],[768,1024],[769,840],[1280,860]]){
    const mobile=w<=768;
@@ -96,12 +210,13 @@ async function layouts(){
    await is('desktopReceipt',!mobile);await is('floatingActionBar',mobile);await is('duration');
    await widthCheck(w+' 完整');
    const pos=await page.evaluate(()=>['boss','type','totalPrice','floatingActionBar'].map(id=>Math.round(document.getElementById(id).getBoundingClientRect().top)));
-   console.log(w,'老板、项目、总价、底栏上沿',pos);
+   console.log(w,'老板、服务类型、总价、底栏上沿',pos);
    if(mobile&&w>=360)assert.ok(pos[2]+44<=pos[3]);
-   await discountWidth(w);
+   await checkFieldLayout(w,false);await discountWidth(w);
    await reachable(['boss','lockBossBtn','paiDan','lockPaiDanBtn','peiPei','lockPeiPeiBtn','extractTriggerBtn','discount','discountOverlay','type','totalPrice','autoUnitPrice','duration','durationCalcBtn','surcharge','note']);
    await tap('diyLayoutBtn');
    for(const fld of ['discountOverlay','duration','surcharge','note'])await is(fld,false);
+   await checkFieldLayout(w,true);
    await fill({boss:'甲',paiDan:'乙',peiPei:'丙 丁 戊 己 庚 辛 壬 癸 九 十 十一 十二',totalPrice:'100'});
    for(const fld of ['discountOverlay','duration','surcharge','note']){
      await click('[data-expand="'+fld+'"]');assert.equal(await focus(),fld);
@@ -349,7 +464,7 @@ async function names(){
 (async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined});
  try{
-   for(const f of [layouts,accounting,pricing,libraries,helpers,messages,management,names]){
+   for(const f of [layouts,fields,locks,accounting,pricing,libraries,helpers,messages,management,names]){
      if(process.env.CASE && !process.env.CASE.split(',').includes(f.name))continue;
      try{await f();console.log('PASS',f.name)}catch(e){errors.push(f.name+' '+e.stack);console.error(f.name,e.message);}
    }

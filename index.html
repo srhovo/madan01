@@ -6,7 +6,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <meta name="robots" content="noindex,nofollow">
  <meta name="theme-color" content="#f2f5fa">
- <title>码单器 · 验收版 8.4.58-test.2</title>
+ <title>码单器 · 验收版 8.4.58-test.3</title>
  <style>
  :root {
  /* 颜色变量 */
@@ -520,17 +520,6 @@
  .input-group.field-note textarea { height: 44px; min-height: 44px; padding-top: 11px; padding-bottom: 11px; line-height: 1.3; overflow-y: auto; transition: border-color var(--transition-base), box-shadow var(--transition-base); }
  /* 8.3.19：备注提示字号对齐折数内联提示（10.5px），手机/平板、安卓/iOS 显示一致；textarea 提示超宽自动换行为浏览器原生行为 */
  .input-group.field-note textarea::placeholder { font-size: 10.5px; line-height: 1.2; }
- /* 加价和扣卡费共用输入框。空值时没有清除按钮，两行提示在标签下面的 44px 输入区居中。 */
- #primaryFieldsContainer .field-surcharge .discount-inline-hint {
-   inset: auto 4px 0;
-   height: 44px;
-   line-height: 1.26;
-   white-space: nowrap;
- }
- #primaryFieldsContainer .field-surcharge > input:not(:placeholder-shown) ~ .discount-inline-hint { display: none; }
- #primaryFieldsContainer .field-surcharge > input::placeholder,
- #primaryFieldsContainer .field-surcharge > input::-webkit-input-placeholder { color: transparent; }
-
  .clear-btn {
  position: absolute; right: var(--spacing-sm); top: var(--field-action-center-y, 42px); background: var(--color-danger-start); color: var(--color-white);
  border: none; width: var(--field-action-size, 26px); height: var(--field-action-size, 26px); border-radius: var(--border-radius-round); cursor: pointer; opacity: 0.7;
@@ -550,7 +539,7 @@
 
  
 
- .lock-btn.locked, .success-message.error { background: var(--color-danger-start); }
+ .success-message.error { background: var(--color-danger-start); }
 
  .order-info {
  background: var(--color-white); border-radius: var(--border-radius-lg);  box-shadow: var(--shadow-md);
@@ -616,17 +605,9 @@
  .history-item-time, .boss-memory-details { font-size: var(--font-size-sm); color: var(--color-text-light); }
  .history-empty, .boss-memory-empty, .pm-empty { padding: var(--spacing-xl); font-size: var(--font-size-base); }
 
- .lock-info, .pei-pei-count { font-size: var(--font-size-sm); color: var(--color-text-light); margin-top: var(--spacing-xs); display: none; }
+ .pei-pei-count { font-size: var(--font-size-sm); color: var(--color-text-light); margin-top: var(--spacing-xs); display: none; }
 
- .lock-info span, .boss-suggest-name, .ratio-sum span, .result-label, .extract-count span { font-weight: var(--font-weight-semibold); color: var(--color-text); }
-
- .unlock-btn {
- background: none; border: none; color: var(--color-text-light); cursor: pointer; margin-left: var(--spacing-sm);
- font-size: var(--font-size-sm); opacity: 0.6; transition: opacity var(--transition-base); padding: 2px 6px;
- border-radius: var(--border-radius-xs);
- }
-
- .unlock-btn:hover { opacity: 1; background-color: rgba(44, 62, 80, 0.06); }
+ .boss-suggest-name, .ratio-sum span, .result-label, .extract-count span { font-weight: var(--font-weight-semibold); color: var(--color-text); }
 
  .boss-memory-form {
  display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 12px;
@@ -1299,19 +1280,6 @@
  top: auto; right: auto;
  min-height: 32px;
  }
- /* 🔒 锁定按钮：三按钮行第二位，纵向与其他字段对齐（同右侧列） */
- .input-group.peipei-group > .lock-btn {
-  
- position: relative;
- order: 4;
- flex: 0 0 32px;
- width: 32px;
- height: auto;
- min-height: 32px;
- border-radius: 0;
- margin: 0;
- top: auto; right: auto;
- }
  /* × 清除按钮：三按钮行第三位 */
  .input-group.peipei-group > .clear-btn {
  position: static;
@@ -1325,8 +1293,7 @@
  top: auto; right: auto;
  }
  /* 辅助块独占整行 */
-.input-group.peipei-group > .pei-pei-count,
-.input-group.peipei-group > .lock-info {
+.input-group.peipei-group > .pei-pei-count {
  flex: 0 0 100%;
  order: 6;
 }
@@ -1336,8 +1303,6 @@
 #primaryFieldsContainer .field-boss {
  position: relative;
 }
-#primaryFieldsContainer .field-paiDan > .lock-info,
-#primaryFieldsContainer .field-boss > .lock-info,
 #primaryFieldsContainer .field-boss > .boss-suggest-list {
  width: 100%;
 }
@@ -2293,35 +2258,6 @@ h1 { margin-bottom: 4px; }
  line-height: var(--line-height-normal);
 }
 
-#primaryFieldsContainer .discount-combo-main {
- position: relative;
-}
-
-#primaryFieldsContainer .discount-inline-hint {
- position: absolute;
- inset: 0 34px 0 10px;
- display: flex;
- flex-direction: column;
- align-items: center;
- justify-content: center;
- gap: 1px;
- color: var(--color-text-hint);
- font-size: 10.5px;
- line-height: 1.12;
- text-align: center;
- pointer-events: none;
- z-index: 9;
-}
-
-#primaryFieldsContainer .discount-combo-main input:not(:placeholder-shown) ~ .discount-inline-hint {
- display: none;
-}
-
-#primaryFieldsContainer .discount-combo-main input::placeholder,
-#primaryFieldsContainer .discount-combo-main input::-webkit-input-placeholder {
- color: transparent;
-}
-
 /* ===== 数据备份与迁移 ===== */
 /* 【8.3.55】数据面板 · 本机存储状态条。只占一行，异常时才变色，正常时几乎不可见。 */
 .dp-health { display: flex; align-items: center; gap: 6px; margin: 0 2px 6px; padding: 6px 8px; border: 1px solid var(--color-border-light); border-radius: var(--border-radius-md); background: var(--color-bg-light); color: var(--color-text-light); font-size: var(--font-size-xs); line-height: 1.4; }
@@ -2955,8 +2891,7 @@ h1 { margin-bottom: 4px; }
  font-weight: var(--font-weight-bold);
 }
 
-#primaryFieldsContainer .input-clear-btn::before,
-#primaryFieldsContainer .lock-btn::before {
+#primaryFieldsContainer .input-clear-btn::before {
  display: block;
  width: 100%;
  line-height: 1;
@@ -2970,12 +2905,6 @@ h1 { margin-bottom: 4px; }
  font-size: 18px;
  font-weight: var(--font-weight-bold);
  font-family: Arial, Helvetica, sans-serif;
-}
-
-#primaryFieldsContainer .lock-btn::before {
- content: '🔒';
- font-size: 13px;
- font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
 #primaryFieldsContainer .input-group:not(.nickname-field) > .input-clear-btn:hover {
@@ -3081,16 +3010,14 @@ html[data-order-mode="2"] #primaryFieldsContainer .field-type > input::placehold
   --field-action-gap: 5px;
  }
 }
-/* iOS 手机图标层：只补偿按钮内部 🔒/× 的视觉基线，不改外框尺寸 */
+/* iOS 手机图标层：只补偿按钮内部 × 的视觉基线，不改外框尺寸 */
 @media (max-width: 767px) {
- html:not(.android-phone) #primaryFieldsContainer .input-clear-btn,
- html:not(.android-phone) #primaryFieldsContainer .lock-btn {
+ html:not(.android-phone) #primaryFieldsContainer .input-clear-btn {
   color: transparent !important;
   text-shadow: none !important;
  }
 
- html:not(.android-phone) #primaryFieldsContainer .input-clear-btn::before,
- html:not(.android-phone) #primaryFieldsContainer .lock-btn::before {
+ html:not(.android-phone) #primaryFieldsContainer .input-clear-btn::before {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3105,9 +3032,6 @@ html[data-order-mode="2"] #primaryFieldsContainer .field-type > input::placehold
   transform: translateY(1px) !important;
  }
 
- html:not(.android-phone) #primaryFieldsContainer .lock-btn::before {
-  transform: translateY(0.5px) !important;
- }
 }
 /* iOS 手机中心线层：只覆盖总价、派单、老板、服务时长、服务类型，不影响备注和陪陪区 */
 @media (max-width: 767px) {
@@ -3367,11 +3291,6 @@ html.layout-simple .mode-selector { grid-template-columns: repeat(2, minmax(0, 1
  transform:none!important;translate:none!important;scale:none!important;animation:none!important;
  transition:background-color .14s,border-color .14s;touch-action:manipulation
 }
-html body #primaryFieldsContainer .input-group > .lock-btn::before {content:"";display:block!important;transform:none!important;width:15px!important;height:12px!important;margin-top:6px;border-radius:3px;background:#526c8d;pointer-events:none}
-html body #primaryFieldsContainer .input-group > .lock-btn::after {content:"";position:absolute;top:10px;left:20px;width:11px;height:10px;border-radius:8px 8px 0 0;border:2px solid #526c8d;border-bottom:0;border-left-color:transparent;pointer-events:none;box-sizing:border-box}
-#primaryFieldsContainer .input-group.nickname-field>.lock-btn.locked {border-color:#20685f;background:#16746a}
-html body #primaryFieldsContainer .input-group > .lock-btn.locked::before {background:white}
-html body #primaryFieldsContainer .input-group > .lock-btn.locked::after {border-color:white;left:15.5px}
 #primaryFieldsContainer #extractTriggerBtn{grid-column:1/-1;width:100%;margin-top:7px;border-radius:10px;height:40px}
 #primaryFieldsContainer .field-peiPei #peiPeiCount {font-size:13px;line-height:20px;font-weight:600;border-radius:6px;background:#ddf3ef;color:#08665c;padding:0 7px;margin:0}
 #primaryFieldsContainer .field-peiPei #peiPeiCountValue{color:inherit}
@@ -3658,9 +3577,6 @@ html.android-phone body.floating-actions-visible{padding-bottom:calc(84px + env(
 /* 旧版按快捷按钮缩放的尺寸不再适用于锁键。 */
 #primaryFieldsContainer .input-group.peipei-group > #lockPeiPeiBtn {height:44px!important;min-height:44px!important}
 #primaryFieldsContainer .input-group.peipei-group > .input-clear-btn {height:32px!important;min-height:32px!important}
-#primaryFieldsContainer .lock-info {font-size:13px;color:#405d74}
-#primaryFieldsContainer .lock-info .unlock-btn{min-width:32px;height:32px;vertical-align:middle}
-#primaryFieldsContainer .lock-info.is-editing{color:#17645b}
 #primaryFieldsContainer .field-peiPei #extractTriggerBtn {min-height:44px!important}
 #primaryFieldsContainer #durationCalcBtn {min-height:42px!important}
 #floatingActionBar #floatingCalculateBtn.is-retry,#calculateBtn.is-retry {background:#825016}
@@ -3674,33 +3590,6 @@ html.android-phone body.floating-actions-visible{padding-bottom:calc(84px + env(
  #floatingActionBar.amount-only #floatingMoreBtn:after{right:10px}
 }
 
-/* 精简布局只收起已经锁定的按钮，不改存储。标题行保留既有的解锁入口。 */
-html.layout-simple body #primaryFieldsContainer .input-group.nickname-field.name-is-locked {
- grid-template-columns:minmax(0,1fr) clamp(60px,18vw,80px)
-}
-html.layout-simple #primaryFieldsContainer .name-is-locked>.lock-btn[id]{display:none!important}
-html.layout-simple body #primaryFieldsContainer .input-group.name-is-locked > #peiPei {grid-column:1/-1}
-html.layout-simple body #primaryFieldsContainer .input-group.name-is-locked > .lock-info[id]{
- display:flex!important;align-items:center;justify-content:flex-end;gap:2px;overflow:visible;height:28px;width:auto
-}
-html.layout-simple #primaryFieldsContainer .name-is-locked .lock-info span{
- overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%
-}
-html.layout-simple #primaryFieldsContainer .name-is-locked .lock-info .unlock-btn{
- display:inline-flex;align-items:center;justify-content:center;flex:none;
- min-width:44px;height:28px;border:0;border-radius:7px;color:#17665e;
- padding:0 5px;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:13px;line-height:1.2;
- background:transparent;opacity:1;margin:0;cursor:pointer
-}
-/* 已锁定的值只占用标题行。 */
-html body #primaryFieldsContainer .input-group > .lock-info[id]{
- grid-area:1/1/2/-1;justify-self:end;max-width:calc(100% - 106px);min-width:0;line-height:24px;height:24px;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;font-size:12px;color:#16675b;
- background:transparent;padding:0;margin:0;border:0
-}
-#primaryFieldsContainer .field-peiPei #peiPeiLockInfo{max-width:calc(100% - 134px)}
-#primaryFieldsContainer .input-group .lock-info .unlock-btn{display:none}
-#primaryFieldsContainer .input-group .lock-info span{color:inherit}
 /* 陪陪框的整块触摸区域专用于输入和横向选字。 */
 html body #primaryFieldsContainer .input-group.field-peiPei.peipei-group{
  grid-template-columns:minmax(0,1fr) 44px;grid-auto-rows:auto
@@ -3866,13 +3755,59 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
 #md #primaryFieldsContainer .desk-card .field-note>textarea#note{padding-block:10px!important;resize:none;height:var(--note-height,44px)!important;min-height:44px!important;overflow-y:auto;line-height:22px}
 #md #primaryFieldsContainer .desk-card .field-note>textarea#note:placeholder-shown{height:44px!important}
 #md #primaryFieldsContainer .desk-card .error-message{flex-basis:100%;font-size:13px;color:#bb392c;margin:0 0 8px;padding-left:var(--label)}
-#md #primaryFieldsContainer .desk-card .input-group .lock-btn[id]{width:44px!important;height:44px!important;min-height:44px!important;background:none;border:0;border-radius:11px;box-shadow:none;order:4;margin-right:-6px!important}
-#md #primaryFieldsContainer .desk-card .lock-btn[id]::before{background:transparent!important;border:1.75px solid #8293ad;border-radius:3px;width:14px!important;height:11px!important;box-sizing:border-box}
-#md #primaryFieldsContainer .desk-card .lock-btn[id]::after{border-color:#8293ad;border-left-color:transparent;left:19px;top:10px;width:10px}
-#md #primaryFieldsContainer .desk-card .lock-btn.locked[id]::after{left:17px;border-color:var(--blue)}
-#md #primaryFieldsContainer .desk-card .lock-btn.locked[id]::before{background:var(--blue)!important;border-color:var(--blue)}
-#md #primaryFieldsContainer .desk-card .lock-info[id]{position:static;order:6;height:auto;width:100%;max-width:100%;margin:0 0 5px;flex-basis:100%;text-align:right;overflow-wrap:anywhere;color:var(--blue);font-size:12px;line-height:1.4}
-#md #primaryFieldsContainer .desk-card .lock-info .unlock-btn{border:0;background:var(--tint);color:var(--blue);border-radius:8px;min-height:36px;padding:0 11px}
+/* 锁头位置固定。只转动锁梁，让三种昵称在两套布局中保持相同的触控区域。 */
+#md #primaryFieldsContainer .desk-card .nickname-field>.lock-btn[id]{
+ flex:0 0 44px;width:44px!important;height:44px!important;min-height:44px!important;order:4;margin:0!important;
+ background:transparent;border:0;border-radius:12px;box-shadow:none;padding:0;display:grid;place-items:center;color:#7386a4
+}
+#md #primaryFieldsContainer .desk-card .lock-btn .name-lock{
+ width:22px;height:22px;pointer-events:none;stroke:currentColor;stroke-width:1.8;fill:none;
+ stroke-linejoin:round;stroke-linecap:round;overflow:visible
+}
+#md .name-lock rect{fill:transparent}
+#md .name-lock .shackle{transform-origin:16.5px 10.5px;transform:rotate(28deg)}
+#md .name-lock .keyhole{stroke:white;opacity:0;stroke-width:2.2}
+#md #primaryFieldsContainer .desk-card .lock-btn[id][aria-pressed="true"]{color:var(--blue)}
+#md .lock-btn[aria-pressed="true"] .shackle{transform:rotate(0deg)}
+#md .lock-btn[aria-pressed="true"] rect{fill:currentColor}
+#md .lock-btn[aria-pressed="true"] .keyhole{opacity:1}
+#md #primaryFieldsContainer .desk-card .lock-btn[id]:active{background:var(--tint)}
+#md #primaryFieldsContainer .nickname-field>.name-clear.restore-name[data-target]{color:var(--blue)!important}
+@media(prefers-reduced-motion:no-preference){
+ #md .name-lock{transition:color .15s}
+ #md .name-lock rect{transition:fill .15s}
+ #md .name-lock .shackle{transition:transform .17s cubic-bezier(.2,.72,.3,1)}
+ #md .name-lock .keyhole{transition:opacity .13s}
+}
+/* 输入框内始终保留完整示例。允许在最后一个加号前换行，避免把服务名称截断。 */
+#md #primaryFieldsContainer .desk-card .field-type{
+ display:grid;grid-template-columns:var(--label) minmax(0,1fr) auto;grid-template-rows:minmax(calc(var(--row) - 1px),auto) auto
+}
+#md #primaryFieldsContainer .desk-card .field-type>label{grid-area:1/1;white-space:nowrap}
+#md #primaryFieldsContainer .desk-card .field-type>#type{grid-area:1/2;width:100%;min-width:0}
+#md #primaryFieldsContainer .field-type>.input-clear-btn{grid-area:1/3}
+#md #primaryFieldsContainer #typeSuggestList{grid-area:2/1/3/-1}
+#md #primaryFieldsContainer .service-example{
+ display:none;grid-area:1/2;position:relative;flex-wrap:wrap;align-items:center;padding:0 4px;pointer-events:none;
+ min-width:0;color:#71829b;font-size:14px;font-weight:400;line-height:1.4;user-select:none;overflow-wrap:anywhere
+}
+#md[data-order-mode="1"] #primaryFieldsContainer #type::placeholder{color:transparent}
+#md[data-order-mode="1"] #primaryFieldsContainer #type:placeholder-shown+.service-example{display:flex}
+@media(max-width:385px){
+ #md #primaryFieldsContainer .service-example{font-size:13px}
+}
+@media(max-width:359px){
+ #md #primaryFieldsContainer .desk-card .field-type>label{font-size:13px}
+}
+/* 选填说明使用标题栏内部空间，所有输入框共享原来的起点。 */
+#md:not(.layout-simple) #primaryFieldsContainer .optional-field>label::after,#md .optional-caption{
+ color:#657b91;font:400 11px/1.25 system-ui,sans-serif;letter-spacing:0;white-space:nowrap
+}
+#md:not(.layout-simple) #primaryFieldsContainer .optional-field>label::after{
+ content:"选填";content:"选填" / ""
+}
+#md .optional-caption{margin-left:6px;font-size:12px}
+#md.layout-simple .optional-caption{display:none}
 #md #primaryFieldsContainer .desk-card .input-clear-btn[data-target]{
  position:relative!important;inset:auto!important;order:2;margin:0!important;padding:0!important;flex:0 0 37px;height:42px!important;width:37px!important;min-height:38px!important;min-width:0!important;
  background:none;border:0;box-shadow:none;transform:none!important;align-items:center;justify-content:center;color:#637693!important;opacity:1;border-radius:8px;
@@ -3881,14 +3816,14 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
 #md #primaryFieldsContainer .desk-card .input-clear-btn[data-target]:disabled{display:none!important}
 #md #primaryFieldsContainer .desk-card .input-clear-btn:not(.name-clear)::before{content:"×";transform:none!important;display:grid!important;place-items:center;font:500 16px/1 system-ui;color:#536b8d!important;width:19px!important;height:19px!important;background:#e6ecf5!important;border-radius:50%}
 #md #primaryFieldsContainer .desk-card .input-clear-btn:not(.name-clear)::after{display:none!important}
-#md #primaryFieldsContainer .desk-card :is(#extractTriggerBtn,#durationCalcBtn){order:3;display:flex;flex:0 0 auto!important;width:auto!important;align-items:center;justify-content:center;min-width:0;height:42px!important;min-height:42px!important;margin:0!important;padding:0 6px!important;border:0;background:transparent;color:var(--blue);font-size:14px;font-weight:550;gap:4px;box-shadow:none;transform:none}
+#md #primaryFieldsContainer .desk-card :is(#extractTriggerBtn,#durationCalcBtn){order:3;display:flex;flex:0 0 auto!important;width:auto!important;align-items:center;justify-content:center;min-width:44px;height:44px!important;min-height:44px!important;margin:0!important;padding:0 6px!important;border:0;background:transparent;color:var(--blue);font-size:14px;font-weight:550;gap:4px;box-shadow:none;transform:none}
 #md #primaryFieldsContainer .desk-card .field-peiPei>#peiPei{padding-inline:3px!important}
 #md #primaryFieldsContainer .desk-card :is(#extractTriggerBtn,#durationCalcBtn) .di{width:16px}
 #md #primaryFieldsContainer .desk-card :is(#peiPeiCount,#totalPeople):not([hidden]){font-size:12px;background:none;line-height:14px;margin:0;padding:0;color:#206e69}
-#md #primaryFieldsContainer .discount-combo-group{margin:0;padding:0;border-top:1px solid var(--hair)}
-#md #primaryFieldsContainer .discount-combo-group{container:discount / inline-size}
+#md #primaryFieldsContainer .discount-combo-group{margin:0;padding:0;border-top:1px solid var(--hair);container:discount / inline-size}
 #md #primaryFieldsContainer .discount-combo-row{display:grid;grid-template-columns:minmax(0,1fr) max(129px,38%);gap:2px;align-items:center}
-#md #primaryFieldsContainer .desk-card .discount-combo-field>input{appearance:textfield;padding-inline:2px!important}
+#md #primaryFieldsContainer .desk-card .discount-combo-field>input{appearance:textfield;padding-right:1px!important}
+#md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2)>input{padding-inline:2px!important}
 #md #primaryFieldsContainer .desk-card .discount-combo-field{border:0;flex-direction:row}
 #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2){padding-left:8px}
 #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2)::before{content:"";position:absolute;left:0;height:19px;border-left:1px solid var(--hair)}
@@ -3915,18 +3850,18 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
 #md #primaryFieldsContainer #autoPricePanel input{box-shadow:none!important;border-radius:8px!important;text-align:left!important}
 #md #primaryFieldsContainer .time-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--hair)}
 #md #primaryFieldsContainer .time-pair .field-duration{border:0;grid-area:1/1}
-#md #primaryFieldsContainer .time-pair .duration-calc-row{grid-area:1/2;width:auto;margin:0;display:flex;align-items:center}
-#md #primaryFieldsContainer #durationSubtotalNote{grid-column:1/-1}
-#md #primaryFieldsContainer .time-pair .expand-field{justify-self:start;padding-left:0}
-#md[data-order-mode="2"] #primaryFieldsContainer .time-pair{display:none}
-#md #primaryFieldsContainer .quick-options{display:flex;align-items:center;min-width:0;gap:12px}
+#md #primaryFieldsContainer .time-pair .duration-calc-row{grid-area:1/2;width:auto;margin:0;display:flex;align-items:center;align-self:center}
+#md #primaryFieldsContainer #durationSubtotalNote{grid-area:2/1/3/-1}
+#md #primaryFieldsContainer .quick-options{grid-area:3/1/4/-1;display:flex;align-items:center;gap:clamp(4px,2vw,12px);min-width:0;flex-wrap:wrap}
+#md #primaryFieldsContainer .field-duration[hidden]~.quick-options{grid-area:1/1}
+#md #primaryFieldsContainer .quick-options .expand-field{color:var(--blue);font-size:14px;padding-inline:5px;min-height:44px;white-space:nowrap}
+#md #primaryFieldsContainer .quick-options .expand-field:first-child{padding-left:0}
+#md[data-order-mode="2"] #primaryFieldsContainer .time-pair{display:block;border:0}
+#md[data-order-mode="2"] #primaryFieldsContainer .time-pair>:not(.quick-options),
+#md[data-order-mode="2"] #primaryFieldsContainer .quick-options [data-expand="duration"]{display:none!important}
 #md .expand-field{justify-self:end;color:var(--blue);font-size:14px;padding:0 5px}
-#md #primaryFieldsContainer .desk-card .field-surcharge>label{flex:0 0 84px;font-size:13px;white-space:nowrap}
-#md #primaryFieldsContainer .field-surcharge .discount-inline-hint{top:50%;left:88px;right:0;transform:translateY(-50%);width:auto;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;color:#71839b;font-size:14px;line-height:1.3;text-align:left;gap:0;padding:0;white-space:normal;pointer-events:none}
-#md[data-order-mode="2"] #primaryFieldsContainer .desk-card .field-surcharge>label{flex-basis:var(--label);font-size:14px}
-#md[data-order-mode="2"] #primaryFieldsContainer .field-surcharge .discount-inline-hint{left:calc(var(--label) + 4px)}
-#md #primaryFieldsContainer .field-surcharge>input:not(:placeholder-shown)~.discount-inline-hint{display:none}
-#md #primaryFieldsContainer .field-surcharge .discount-inline-hint span{font-size:inherit;white-space:normal}
+#md.layout-simple #primaryFieldsContainer #priceSource.routine,
+#md.layout-simple #primaryFieldsContainer #giftDiscountNote.routine{display:none}
 #md #primaryFieldsContainer #feePanel{margin-bottom:10px;border:0}
 #md #primaryFieldsContainer :is(#bossSuggestList,#typeSuggestList){flex:1 0 100%;order:10;position:relative;inset:auto;max-height:230px;margin:0 0 6px;box-shadow:none;z-index:2}
 #md #primaryFieldsContainer input::-webkit-inner-spin-button,#md #primaryFieldsContainer input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -4028,7 +3963,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  #md #primaryFieldsContainer .desk-card #extractTriggerBtn{padding-inline:5px!important}
 }
 @media(max-width:359px){
- #md{--label:57px;--inset:10px}
+ #md{--label:55px;--inset:10px}
  #md #workspace{padding-inline:8px}
  #md .desk-head h1{font-size:17px;gap:5px}
  #md #workspace .desk-head nav svg{display:none}
@@ -4040,18 +3975,20 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  #md #floatingActionBar #floatingCalculateBtn .di{display:none}
  #md #ratioChoices button{font-size:14px}
 }
-/* Keep the hint and both 0.85 inputs readable, including their clear controls. */
+/* 折扣与昵称共用同一起点。窄屏给两边各自保留小数和清除按钮的空间。 */
 @container discount (max-width:335px){
- #md #primaryFieldsContainer .discount-combo-row{grid-template-columns:minmax(0,1fr) 121px}
- #md #primaryFieldsContainer .desk-card .discount-combo-field:first-child>label{flex-basis:41px}
- #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2){padding-left:6px}
- #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2)>label{flex-basis:34px}
-}
-@container discount (max-width:304px){
- #md #primaryFieldsContainer .discount-combo-row{grid-template-columns:minmax(0,1fr) 114px;gap:1px}
- #md #primaryFieldsContainer .desk-card .discount-combo-field:first-child>label{flex-basis:34px}
+ #md #primaryFieldsContainer .discount-combo-row{grid-template-columns:minmax(0,1fr) 112px;gap:1px}
  #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2){padding-left:5px}
- #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2)>label{flex-basis:31px}
+ #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2)>label{flex-basis:32px}
+}
+@container discount (max-width:320px){
+ #md #primaryFieldsContainer #discount::placeholder{font-size:13px!important}
+}
+@container discount (max-width:296px){
+ #md #primaryFieldsContainer .discount-combo-row{grid-template-columns:minmax(0,1fr) 107px}
+ #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2){padding-left:4px}
+ #md #primaryFieldsContainer .desk-card .discount-combo-field:nth-child(2)>label{flex-basis:30px}
+ #md #primaryFieldsContainer #discount::placeholder{font-size:12px!important;letter-spacing:-.18px}
 }
 @container discount (max-width:280px){
  #md #primaryFieldsContainer .discount-combo-row{grid-template-columns:minmax(0,1fr)}
@@ -4292,7 +4229,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  <h2 id="sheetTitle">管理</h2>
  <button id="sheetClose" type="button" data-modal-close="deskSheet" aria-label="关闭面板"><svg aria-hidden="true" class="di"><use href="#di-close"></use></svg></button></div>
  <div id="sheetBody" class="sheet-body">
- <div class="desk-menu" id="deskHome"><h3>记忆与规则</h3><button type="button" id="bossMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-person"></use></svg>老板记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="priceMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-book"></use></svg>单价记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="namesSetting"><svg aria-hidden="true" class="di"><use href="#di-scan"></use></svg>名字与学习<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="customRatioBtn"><svg aria-hidden="true" class="di"><use href="#di-ratio"></use></svg>自定义比例<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><h3>设置与帮助</h3><button type="button" id="dataPortabilityBtn"><svg aria-hidden="true" class="di"><use href="#di-backup"></use></svg>数据备份<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="goWechat"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>微信跳转<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="helpIcon"><svg aria-hidden="true" class="di"><use href="#di-help"></use></svg>使用说明与教程<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="contactBtn"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>定制与建议<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><p>验收版 8.4.58-test.2 · 本机独立保存<br>可从正式版导出备份，再在这里导入。</p></div>
+ <div class="desk-menu" id="deskHome"><h3>记忆与规则</h3><button type="button" id="bossMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-person"></use></svg>老板记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="priceMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-book"></use></svg>单价记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="namesSetting"><svg aria-hidden="true" class="di"><use href="#di-scan"></use></svg>名字与学习<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="customRatioBtn"><svg aria-hidden="true" class="di"><use href="#di-ratio"></use></svg>自定义比例<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><h3>设置与帮助</h3><button type="button" id="dataPortabilityBtn"><svg aria-hidden="true" class="di"><use href="#di-backup"></use></svg>数据备份<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="goWechat"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>微信跳转<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="helpIcon"><svg aria-hidden="true" class="di"><use href="#di-help"></use></svg>使用说明与教程<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="contactBtn"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>定制与建议<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><p>验收版 8.4.58-test.3 · 本机独立保存<br>可从正式版导出备份，再在这里导入。</p></div>
  <div id="ratioChoices" hidden></div>
  <div class="memory-section" id="sheetMemory" hidden><!-- 老板记忆库面板 -->
  <div class="mem-panel" id="bossMemPanel">
@@ -4387,7 +4324,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  <option value="round">每局 / 每个</option><option value="hour">每小时</option><option value="gift">礼物单价</option>
  </select></label>
  <label>单价（元）<input type="number" id="pmUnitPrice" class="pm-input" inputmode="decimal" placeholder="输入金额" step="0.01" min="0"></label>
- <label id="pmAliasesLabel">其他名字（可选）<input type="text" id="pmServiceAliases" class="pm-input pm-alias-input" maxlength="240" placeholder="多个名字用、分隔"></label>
+ <label id="pmAliasesLabel">其他名字<span class="optional-caption" aria-hidden="true">选填</span><input type="text" aria-description="选填" id="pmServiceAliases" class="pm-input pm-alias-input" maxlength="240" placeholder="多个名字用、分隔"></label>
  <div id="pmFixedGiftHint" class="pm-explain" hidden>固定金额会存入「礼物」。随机金额请在礼物分类添加。</div>
  <div class="pm-form-footer"><button type="button" class="pm-cancel" id="pmCancel">取消</button>
  <button class="app-btn app-btn--sm pm-add-btn" type="button" id="pmAddBtn">添加</button></div>
@@ -4565,7 +4502,8 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
 
  <!-- 第一层：扫一眼就懂的常用操作 -->
  <ul class="ins-list ins-list--basic">
- <li><strong>录单四步：</strong>选老板和陪陪 → 填项目或总价 → 核对本单 → 复制。支持先填总价。</li>
+ <li><strong>录单四步：</strong>选老板和陪陪 → 填服务类型或总价 → 核对本单 → 复制。支持先填总价。</li>
+ <li><strong>完整与精简</strong>　完整布局标出选填项。精简布局收起空白的叠折、时长、加价或扣卡费、备注，点「＋」可展开。已填内容仍然显示。</li>
  <li><strong>切换分成：</strong>点模式下方的分成栏选比例。单子与礼物分别记忆，切换类型会清除本单费用。</li>
  <li><strong>多陪一：</strong>陪陪名字用空格、逗号、顿号分开；总价按人数算，到手金额按人均显示。</li>
  <li><strong>加价与卡费：</strong>单子码单的加价框可填金额、百分比（如 50%）或关键词；礼物码单该框变为扣卡费，按每人到手扣除并自动写入备注。</li>
@@ -4609,7 +4547,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  <dd>单子码单填 5，按每局或每小时加 5 元。填 50%，选中的项目原价乘 1.5，再算折扣和分成。默认全部项目，多项时可点选其中一项。只填了整笔原价时，百分比按整笔算，指定单项要先补齐分项价格。</dd>
 
  <dt>锁定后「清空本单」不会清掉它</dt>
- <dd>锁定的派单、老板、陪陪在点「清空本单」时不会被清掉，只会回到锁定的那个值。想清掉得先解锁。</dd>
+ <dd>点昵称右侧的锁头记住当前值，再点一次即可解锁。临时改名后，点「还原」或「清空本单」可回到锁定值。</dd>
 
  <dt>名字提取有三种模式</dt>
  <dd>「拍一拍」认拍拍格式、「@格式」认群里艾特、「接龙」认微信接龙编号名单。粘贴的内容不对时换一种模式往往就好了。</dd>
@@ -4804,7 +4742,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
 
 
  <script>
-const APP_VERSION = '8.4.58-test.2';
+const APP_VERSION = '8.4.58-test.3';
 // madan01 专用，独立存储，不执行正式版热更新或统计。
 const TUTORIAL_VIDEO_URL = 'https://cdn.jsdelivr.net/gh/srhovo/tutorialvideo@main/video.mp4';
 const WECHAT_OPEN_URL = 'weixin://'; // 生成订单后尝试唤起微信主界面
@@ -11931,10 +11869,22 @@ class OrderDesk {
      }
    });
    for(const {input,trigger,id} of this.rows){
-     this.events.on(trigger,'click',()=>this.focus(id));
+     let collapseTimer;
+     this.events.on(trigger,'click',()=>{
+       this.expanded.clear();
+       this.focus(id);
+     });
+     this.events.on(input,'focus',()=>window.clearTimeout(collapseTimer));
      this.events.on(input,'blur',()=>{
-       // Keep the next tap target still until its click has fired.
-       if(this.expanded.delete(id)&&!input.value)window.setTimeout(()=>this.syncExtras(),230);
+       if(input.value||!document.documentElement.classList.contains('layout-simple')){
+         this.expanded.delete(id);
+         return;
+       }
+       // 失焦会触发预览重算。先保留空行，避免按下和松开之间移动下一处点按目标。
+       this.expanded.add(id);
+       collapseTimer=window.setTimeout(()=>{
+         if(input!==document.activeElement&&this.expanded.delete(id))this.syncExtras();
+       },230);
      });
    }
    this.events.on(window,'app-storage-warning',()=>{byId('storageAlert').hidden=false});
@@ -12037,7 +11987,9 @@ class OrderDesk {
    if(this.gift===gift)return;
    this.gift=gift;
    setOrderOutputText(document.getElementById('serviceTitle'),gift?'礼物计价':'服务计价');
-   setOrderOutputText(document.querySelector('label[for="type"]'),gift?'礼物':'项目');
+   const serviceLabel=gift?'礼物':'服务类型';
+   setOrderOutputText(document.querySelector('label[for="type"]'),serviceLabel);
+   document.querySelector('.input-clear-btn[data-target="type"]')?.setAttribute('aria-label','清除'+serviceLabel);
    setOrderOutputText(document.querySelector('[data-expand="surcharge"]'),gift?'＋ 扣卡费':'＋ 加价');
    if(!gift)this.combo(null);
  }
@@ -12058,6 +12010,7 @@ class OrderDesk {
    const key=[a,b,this.gift].join('|');
    if(this.discountKey!==key){
      this.discountKey=key;
+     document.getElementById('giftDiscountNote').classList.toggle('routine',!a&&!b);
      const x=OrderEngine.parseDiscountInput(a),y=OrderEngine.parseDiscountInput(b), f=n=>ProjectSettlementEngine.formatNumber(n*10);
      const message=a&&b&&!this.gift&&Number.isFinite(x*y)?f(x)+' 折 × '+f(y)+' 折，实际 '+f(ProjectSettlementEngine.roundSix(x*y))+' 折':'';
      this.note(document.getElementById('combinedDiscount'),message);
@@ -12108,10 +12061,12 @@ class OrderDesk {
      if(changed)priceInfo=(app.isMultiMode?'已改用手填每人金额':'已改用手填总价')+'，组合原价 '+ProjectSettlementEngine.formatNumber(this.bundleTotal)+' 元';
      else if(counted)priceInfo='小计已含加价，尚未打折';
      else if(source==='history')priceInfo='从历史载入';
-     else if(auto)priceInfo=this.gift?'按礼物计算':'按项目计算';
+     else if(auto)priceInfo=this.gift?'按礼物计算':'按服务类型计算';
      else if(source==='manual')priceInfo=app.isMultiMode?'手填每人金额':!this.gift&&inputs.surcharge.value?'手填原价':'手填总价';
    }
-   this.note(document.getElementById('priceSource'),priceInfo);
+   const priceSource=document.getElementById('priceSource');
+   this.note(priceSource,priceInfo);
+   priceSource.classList.toggle('routine',!changed&&!counted&&source!=='history');
    const label=document.getElementById('totalPeople')?.parentElement.firstChild;
    if(label?.nodeType===3){
      let text=counted?'折前小计':!this.gift&&inputs.surcharge.value?'加价前原价':'总价';
@@ -12312,24 +12267,21 @@ class AppShellRenderer {
  },
  {
  id: 'discount',
- label: '折数（可选）',
+ label: '折扣', optional: true,
  type: 'input',
  inputType: 'number',
- placeholder: ' ',
+ placeholder: '输入8/80/0.8均为8折',
  attrs: { step: '0.01', min: '0', max: '100', inputmode: 'decimal', enterkeyhint: 'next' },
- error: { id: 'discountError', text: '请输入有效折数，如8、80或0.8' },
- auxBlocks: [
- '<div class="app-list-note gift-discount-note" id="giftDiscountNote">礼物码单：折数仅记录，不参与计算</div>'
- ]
+ error: { id: 'discountError', text: '请输入有效折数，如 8、80 或 0.8' }
  },
  {
  id: 'discountOverlay',
- label: '叠加折数（可选）',
+ label: '叠折', optional: true,
  type: 'input',
  inputType: 'number',
- placeholder: '叠加折数',
+ placeholder: '如 9',
  attrs: { step: '0.01', min: '0', max: '100', inputmode: 'decimal', enterkeyhint: 'next' },
- error: { id: 'discountOverlayError', text: '请输入有效折数，如8、80或0.8' }
+ error: { id: 'discountOverlayError', text: '请输入有效折数，如 8、80 或 0.8' }
  },
  {
  id: 'paiDan',
@@ -12340,11 +12292,7 @@ class AppShellRenderer {
     但实测下来空白框让人不知道能不能点、要不要填 —— 一个完全没有文字的输入框
     比一句「例如：下雪」更难理解。恢复示例，与陪陪框保持一致。 */
  placeholder: '输入昵称或自动带出',
- lockId: 'PaiDan',
- lockLabel: '已锁定派单：',
- lockedNameId: 'lockedPaiDanName',
- lockInfoId: 'paiDanLockInfo',
- unlockId: 'unlockPaiDanBtn'
+ lockId: 'PaiDan'
  },
  {
  id: 'peiPei',
@@ -12355,10 +12303,6 @@ class AppShellRenderer {
  placeholder: '多人用空格隔开',
  wrapperClass: 'peipei-group',
  lockId: 'PeiPei',
- lockLabel: '已锁定陪陪：',
- lockedNameId: 'lockedPeiPeiName',
- lockInfoId: 'peiPeiLockInfo',
- unlockId: 'unlockPeiPeiBtn',
  extraButtons: [
  { id: 'extractTriggerBtn', className: 'extract-trigger-btn', labelHtml: '<svg aria-hidden="true" class="di"><use href="#di-scan"></use></svg>提取', title: '提取名字', attrs: { 'data-layout-module': 'extractTriggerBtn', 'aria-label':'提取名字' } }
  ],
@@ -12377,10 +12321,6 @@ class AppShellRenderer {
     故用「自动带出派单折数」这一最短表意写法，不再加字。 */
  placeholder: '输入昵称，联想派单与折扣',
  lockId: 'Boss',
- lockLabel: '已锁定老板：',
- lockedNameId: 'lockedBossName',
- lockInfoId: 'bossLockInfo',
- unlockId: 'unlockBossBtn',
  extraButtons: [],
  auxBlocks: [
  '<div class="boss-suggest-list" id="bossSuggestList"></div>'
@@ -12404,62 +12344,49 @@ class AppShellRenderer {
  },
  {
  id: 'type',
- label: '项目',
+ label: '服务类型',
  type: 'input',
  inputType: 'text',
- /* 【8.3.41】两种码单两套示例：单子码单教「小时和局数怎么混着写」，
-    礼物码单教「多个礼物怎么用 + 串起来」。
-    长文案在 360px 窄屏放不下的问题，交给 .field-type input 的分档字号规则解决
-    （见样式表里 .field-type 那几条），不靠砍字。 */
+ // 单子示例在末段加号前允许换行，不改变输入区高度或输入字号。
  modePlaceholders: {
- 1: '如 2局娱乐+1h技术',
+ 1: '例如：1.5h+2局星耀包c+1h23min鹅鸭杀',
  2: '如 同心结+6满天星'
  },
- placeholder: '如 2局娱乐+1h技术',
+ placeholder: '例如：1.5h+2局星耀包c+1h23min鹅鸭杀',
  auxBlocks: [
  '<div class="type-suggest-list" id="typeSuggestList"></div>'
  ]
  },
  {
  id: 'note',
- label: '备注',
+ label: '备注', optional: true,
  type: 'textarea',
- /* 8.3.40：原「选填，内容将原样显示在订单详情备注中」超出 142px 被截断，
-    而且与标签上的「（可选）」重复。改为说清这个框填的东西会去哪 —— 订单里。
-    实测 390px 下余量 88px。 */
- placeholder: '选填，随订单复制',
- auxBlocks: []
+ placeholder: '随订单复制'
  },
  {
  id: 'surcharge',
- label: '加价（可选）',
+ label: '加价', optional: true,
  type: 'input',
  inputType: 'text',
- /* 8.3.20：placeholder 退为透明占位（供 :placeholder-shown 判定），实际提示由两行内联提示承载，形式与折数输入框一致 */
- placeholder: ' ',
- /* 两行内联提示沿用原来的窄框，礼物模式由 updateFeeMode 切换。 */
- inlineHint: ['金额、百分比', '或关键词']
+ modePlaceholders: { 1: '金额、百分比或关键词', 2: '填写每人扣款金额' },
+ placeholder: '金额、百分比或关键词'
  }
  ];
  }
 
  renderFieldControl(config) {
- if (config.type === 'textarea') {
- const attrs = this.renderAttributes({ id: config.id, placeholder: this.resolveFieldPlaceholder(config), ...config.attrs });
- return `<textarea ${attrs}></textarea>`;
- }
-
  if (config.type === 'buttonRow') {
  return `<div class="duration-calc-row" data-layout-module="durationCalcBtn">${this.renderButtonMarkup(config.button)}</div>`;
  }
 
  const attrs = this.renderAttributes({
  id: config.id,
- type: config.inputType || 'text',
+ ...(config.type === 'textarea' ? {} : {type: config.inputType || 'text'}),
  placeholder: this.resolveFieldPlaceholder(config),
+ ...(config.optional ? {'aria-description':'选填'} : {}),
  ...config.attrs
  });
- return `<input ${attrs}>`;
+ return config.type === 'textarea' ? `<textarea ${attrs}></textarea>` : `<input ${attrs}>`;
  }
 
  /* 【8.3.41】同一个输入框在两种码单下要说的话不一样，所以 placeholder 改成
@@ -12481,35 +12408,38 @@ class AppShellRenderer {
  return this.renderFieldControl(config);
  }
 
- const wrapperClass = ['input-group', config.id ? `field-${config.id}` : '', config.lockId ? 'nickname-field' : '', config.wrapperClass].filter(Boolean).join(' ');
+ const wrapperClass = ['input-group', config.optional ? 'optional-field' : '', config.id ? `field-${config.id}` : '', config.lockId ? 'nickname-field' : '', config.wrapperClass].filter(Boolean).join(' ');
  const errorHtml = config.error ? `<span class="error-message" id="${config.error.id}">${this.escapeHtml(config.error.text)}</span>` : '';
  const clearHtml = `<button class="clear-btn input-clear-btn${config.lockId ? ' name-clear' : ''}" type="button" data-target="${config.id}" aria-label="清除${this.escapeHtml(config.label)}"></button>`;
  const lockHtml = config.lockId
- ? `<button class="lock-btn" id="lock${config.lockId}Btn" aria-pressed="false" aria-label="锁定${this.escapeHtml(config.label.replace('昵称', ''))}" type="button"></button>`
+ ? `<button class="lock-btn" id="lock${config.lockId}Btn" aria-pressed="false" aria-label="锁定${this.escapeHtml(config.label)}昵称" type="button">
+ <svg class="name-lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path class="shackle" d="M7.5 10.5V7.6a4.5 4.5 0 0 1 9 0v2.9"/>
+ <rect x="4.5" y="10.5" width="15" height="11" rx="2.8"/>
+ <path class="keyhole" d="M12 15v2"/>
+ </svg></button>`
  : '';
  const extraButtons = (config.extraButtons || [])
  .map(button => this.renderButtonMarkup({ type: 'button', ...button }))
  .join('');
  const auxBlocks = (config.auxBlocks || []).join('');
- /* 8.3.20：两行内联提示（折数同款）：绝对定位覆盖空输入框，输入后由 CSS :placeholder-shown 规则隐藏 */
- const inlineHintHtml = (config.inlineHint && config.inlineHint.length)
- ? `<span class="discount-inline-hint" aria-hidden="true">${config.inlineHint.map(text => `<span>${this.escapeHtml(text)}</span>`).join('')}</span>`
- : '';
- const lockInfo = config.lockId
- ? `<div class="lock-info" id="${config.lockInfoId}">已锁定：<span id="${config.lockedNameId}"></span><button class="unlock-btn" id="${config.unlockId}" type="button" aria-label="解锁${this.escapeHtml(config.label)}">解锁</button></div>`
- : '';
-
+ // 例子只读，不截获点按。输入框自身仍提供完整占位文本与输入法支持。
+ let example = '';
+ if (config.id === 'type') {
+   const hint = config.modePlaceholders[1];
+   const split = hint.lastIndexOf('+');
+   example = `<span aria-hidden="true" class="service-example"><span>${this.escapeHtml(hint.slice(0,split))}</span><span>${this.escapeHtml(hint.slice(split))}</span></span>`;
+ }
  return `
  <div class="${wrapperClass}" data-layout-module="${this.escapeHtml(config.id)}">
  <label for="${config.id}">${this.escapeHtml(config.label)}${config.id === 'peiPei' ? auxBlocks : config.id === 'totalPrice' ? '<span id="totalPeople" hidden></span>' : ''}</label>
  ${this.renderFieldControl(config)}
- ${inlineHintHtml}
+ ${example}
  ${errorHtml}
  ${clearHtml}
  ${lockHtml}
  ${extraButtons}
  ${config.id === 'peiPei' ? '' : auxBlocks}
- ${lockInfo}
  </div>`;
  }
 
@@ -12520,13 +12450,14 @@ class AppShellRenderer {
  const configs = new Map(this.getPrimaryFieldConfigs().map(spec => [spec.id,spec]));
  const field = id => this.renderPrimaryField(configs.get(id));
  const opener = (target,title) => `<button type="button" class="expand-field" data-expand="${target}" aria-controls="${target}" aria-expanded="false">＋ ${title}</button>`;
- const discount = (id,label,placeholder) => {
+ const discount = id => {
    const spec = configs.get(id);
-   return `<div class="discount-combo-field" data-layout-module="${id}">
+   const label = this.escapeHtml(spec.label);
+   return `<div class="discount-combo-field optional-field" data-layout-module="${id}">
     <label for="${id}">${label}</label>
-    ${this.renderFieldControl({...spec,placeholder})}
+    ${this.renderFieldControl(spec)}
     <button type="button" class="clear-btn input-clear-btn" data-target="${id}" aria-label="清除${label}"></button>
-    <span class="error-message" id="${spec.error.id}">请输入有效折数，如 8、80 或 0.8</span></div>`;
+    <span class="error-message" id="${spec.error.id}">${this.escapeHtml(spec.error.text)}</span></div>`;
  };
  this.setRenderedHtml(container, `
  <section class="desk-card" aria-labelledby="peopleTitle">
@@ -12535,8 +12466,8 @@ class AppShellRenderer {
   ${field('boss')}${field('paiDan')}${field('peiPei')}
   <div class="discount-combo-group" data-layout-module="discountCombo">
    <div class="discount-combo-row">
-    ${discount('discount','折扣','输入8/80/0.8均为8折')}
-    ${discount('discountOverlay','叠折','选填')}
+    ${discount('discount')}
+    ${discount('discountOverlay')}
     ${opener('discountOverlay','叠折')}
    </div>
    <div id="combinedDiscount" class="desk-note" hidden></div>
@@ -12549,9 +12480,11 @@ class AppShellRenderer {
   ${field('type')}
   ${field('totalPrice')}
   <div id="priceSource" class="desk-note" hidden></div>
-  <div class="time-pair">${field('duration')}${opener('duration','时长')}${field('durationCalcBtn')}</div>
+  <div class="time-pair">
+   ${field('duration')}${field('durationCalcBtn')}
+   <div class="quick-options">${opener('duration','时长')}${opener('surcharge','加价')}${opener('note','备注')}</div>
+  </div>
   <div class="field-extra">
-   <div class="quick-options">${opener('surcharge','加价')}${opener('note','备注')}</div>
    ${field('surcharge')}
    <div id="feePanel" hidden>
   <label id="feeTemporaryLabel" hidden>仅本单加价
@@ -13928,7 +13861,7 @@ class LayoutFeature extends FeatureBase {
  getLayoutSchemes() {
  return [
  { id: 'full', name: '完整布局', desc: '显示全部内容', hiddenModules: [] },
- { id: 'simple', name: '精简布局', desc: '收起空白选填框，保留生效项', hiddenModules: ['customRatioBtn', 'duration'] }
+ { id: 'simple', name: '精简布局', desc: '收起空白选填框和常规说明，保留计价信息', hiddenModules: ['customRatioBtn', 'duration'] }
  ];
  }
 
@@ -14011,7 +13944,7 @@ class LayoutFeature extends FeatureBase {
  }
 
  /* 【8.3.41】码单类型一变，带 modePlaceholders 的输入框要换提示文案
-    （服务类型：单子码单教「1h+2局星耀包c+1h23min鹅鸭杀」的写法，
+    （服务类型：单子码单教「1.5h+2局星耀包c+1h23min鹅鸭杀」的写法，
     礼物码单教「同心结+6满天星」的写法）。
     只改 placeholder 属性，不重渲染整块表单 —— 重渲染会丢掉用户已经敲进去的
     内容、也会打断正在进行的输入。
@@ -17978,11 +17911,9 @@ class SurchargeFeature {
    const gift = this.app.currentMode === 2;
    const group = input.parentElement;
    const label = group.querySelector('label[for="surcharge"]');
-   const hints = group.querySelectorAll('.discount-inline-hint > span');
-   if (!this.normalFeeLabels) this.normalFeeLabels = [label, ...hints].map(n => n.textContent);
-   const labels = gift ? ['扣卡费', '填写每人', '扣款金额'] : this.normalFeeLabels;
-   [label, ...hints].forEach((n,i) => { if (n.textContent !== labels[i]) n.textContent = labels[i]; });
-   group.querySelector('.input-clear-btn')?.setAttribute('aria-label','清除' + labels[0]);
+   const caption = gift ? '扣卡费' : '加价';
+   if (label.textContent !== caption) label.textContent = caption;
+   group.querySelector('.input-clear-btn')?.setAttribute('aria-label','清除' + caption);
    input.setAttribute('inputmode', gift ? 'decimal' : 'text');
    input.setAttribute('aria-describedby', 'surchargeStatus');
  }
@@ -19729,9 +19660,9 @@ class PriceMemoryFeature extends FeatureBase {
  hideTypeSuggestions(...args) { return this.serviceSuggestionFeature.hideTypeSuggestions(...args); }
  getLockedFieldConfigs() {
  return this.app._lockedFieldConfigs || [
- { key: 'peiPei', stateKey: 'lockedPeiPei', lockBtn: this.el.lockPeiPeiBtn, unlockBtn: this.el.unlockPeiPeiBtn, infoEl: this.el.peiPeiLockInfo, nameEl: this.el.lockedPeiPeiName, label: '陪陪昵称', shortLabel: '陪陪' },
- { key: 'paiDan', stateKey: 'lockedPaiDan', lockBtn: this.el.lockPaiDanBtn, unlockBtn: this.el.unlockPaiDanBtn, infoEl: this.el.paiDanLockInfo, nameEl: this.el.lockedPaiDanName, label: '派单昵称', shortLabel: '派单' },
- { key: 'boss', stateKey: 'lockedBoss', lockBtn: this.el.lockBossBtn, unlockBtn: this.el.unlockBossBtn, infoEl: this.el.bossLockInfo, nameEl: this.el.lockedBossName, label: '老板昵称', shortLabel: '老板' }
+ { key: 'peiPei', stateKey: 'lockedPeiPei', lockBtn: this.el.lockPeiPeiBtn, label: '陪陪昵称', shortLabel: '陪陪' },
+ { key: 'paiDan', stateKey: 'lockedPaiDan', lockBtn: this.el.lockPaiDanBtn, label: '派单昵称', shortLabel: '派单' },
+ { key: 'boss', stateKey: 'lockedBoss', lockBtn: this.el.lockBossBtn, label: '老板昵称', shortLabel: '老板' }
  ];
  }
 
@@ -19740,12 +19671,8 @@ class PriceMemoryFeature extends FeatureBase {
  bindEvents() {
  if (!this._eventScope.begin()) return false;
  try {
- this.getLockedFieldConfigs().forEach(({ key, lockBtn, unlockBtn }) => {
+ this.getLockedFieldConfigs().forEach(({ key, lockBtn }) => {
  this._eventScope.on(lockBtn, 'click', () => this.toggleLock(key));
- this._eventScope.on(unlockBtn, 'click', event => {
- event.stopPropagation();
- this.toggleLock(key);
- });
  });
  Object.keys(this.el.inputs || {}).forEach(key => {
  const input = this.el.inputs[key];
@@ -19853,7 +19780,7 @@ class PriceMemoryFeature extends FeatureBase {
 
  isFieldLocked(key) {
  const config = this.getLockedFieldConfig(key);
- return Boolean(config && this[config.stateKey] !== null);
+ return Boolean(config && this[config.stateKey] != null);
  }
 
  getInputFlowFieldOrder() {
@@ -20048,19 +19975,16 @@ class PriceMemoryFeature extends FeatureBase {
  if (!config) return false;
  const value = this[config.stateKey];
  const locked = value !== null && value !== undefined;
- config.lockBtn?.closest('.nickname-field')?.classList.toggle('name-is-locked', locked);
- config.lockBtn?.classList.toggle('locked', locked);
- if (config.lockBtn) {
-   config.lockBtn.setAttribute('aria-pressed', String(locked));
-   config.lockBtn.setAttribute('aria-label', (locked ? '解锁' : '锁定') + config.label);
-   config.lockBtn.title = (locked ? '解锁' : '锁定') + config.label;
- }
- if (config.infoEl) {
-   config.infoEl.style.display = locked ? 'block' : 'none';
-   config.infoEl.title = locked ? String(value || '(空白)') : '';
+ const button = config.lockBtn;
+ if (button) {
+   const action = (locked ? '解锁' : '锁定') + config.label;
+   button.setAttribute('aria-pressed', String(locked));
+   button.setAttribute('aria-label', action);
+   button.title = locked ? action + ' · 当前锁定 ' + (value || '空白') : action;
+   if (locked) button.setAttribute('aria-description','锁定值为' + (value || '空白'));
+   else button.removeAttribute('aria-description');
  }
  this.syncNameClear(config.key);
- if (locked && config.nameEl) config.nameEl.textContent = value || '(空白)';
  return locked;
  }
 
@@ -20130,7 +20054,12 @@ class PriceMemoryFeature extends FeatureBase {
    button.disabled = this.getClearButtonDisplay(key) === 'none';
    const label = restore ? '还原' : '清空';
    if (button.textContent !== label) button.textContent = label;
-   button.setAttribute('aria-label', (restore ? '还原锁定的' : '清空') + config.label);
+   const action = restore ? '还原锁定的' + config.label + '（' + (this[config.stateKey] || '空白') + '）' : '清空' + config.label;
+   if (button.title !== action) {
+     button.title = action;
+     button.setAttribute('aria-label', action);
+     button.classList.toggle('restore-name',restore);
+   }
  }
 
  hideClearBtn(targetId) {
@@ -20254,8 +20183,7 @@ class PriceMemoryFeature extends FeatureBase {
  applyLockedDataToUI() {
  this.getLockedFieldConfigs().forEach(config => {
  const value = this[config.stateKey];
- if (value === null || value === undefined) return;
- this.setInputValue(config.key, value, { source: 'locked' });
+ if (value != null) this.setInputValue(config.key, value, { source: 'locked' });
  this.syncLockedFieldVisual(config);
  });
  }
@@ -20287,18 +20215,8 @@ class PriceMemoryFeature extends FeatureBase {
  const value = input?.value.trim() || '';
  const currentLockedValue = this[config.stateKey];
 
- if (currentLockedValue !== null) {
- this[config.stateKey] = null;
+ this[config.stateKey] = currentLockedValue == null ? value : null;
  this.syncLockedFieldVisual(config);
- this.initClearButtons();
-
- } else {
- this[config.stateKey] = value;
- this.syncLockedFieldVisual(config);
- this.hideClearBtn(type);
-
- }
-
  this.saveLockedData(config.stateKey);
  if (type === 'boss' && this.app.historyFeature?.editSession) this.app.historyFeature.syncEditState();
  } catch (error) {
@@ -22701,11 +22619,6 @@ prepare: items => items.slice(0, this._historyRenderLimit),
    const bar = document.getElementById('historyEditBar');
    if (!bar) return;
    bar.hidden = !e;
-   const info = this.el.bossLockInfo;
-   if (info?.firstChild?.nodeType === Node.TEXT_NODE) {
-     info.firstChild.nodeValue = e ? '新单锁定：' : '已锁定：';
-     info.classList.toggle('is-editing', !!e);
-   }
    if (e) {
      const r = this.app.modeFlowFeature.getCurrentRatio('mode' + this.app.currentMode);
      const sameMode = e.order.mode === this.app.currentMode;
@@ -22714,7 +22627,7 @@ prepare: items => items.slice(0, this._historyRenderLimit),
      if (changed || e.conflict) notes.push('历史已变化，请重新选择或转为新单');
      if (!e.accepted) notes.push('缺少原比例，保存前请确认当前比例');
      notes.push((sameMode && e.useOriginal ? '原单比例 ' : '当前比例 ') + [r.group,r.platform,r.earning].join('/'));
-     if (this.lockedBoss !== null && this.lockedBoss !== (e.order.boss || '')) notes.push('本单老板单独编辑，新单锁定值不变');
+     if (this.lockedBoss !== null && this.lockedBoss !== (e.order.boss || '')) notes.push('本单老板单独编辑，新单锁定为「'+(this.lockedBoss||'空白')+'」');
      if (e.saved) notes.push('再次提交将新增');
      document.getElementById('historyEditName').textContent =
        (e.saved ? '已更新 · ' : '编辑原单 · ') + (e.order.boss || '未填老板') + ' · ' + (e.order.timestamp || '');
@@ -23971,8 +23884,8 @@ this.scheduleLazyFeatureLoad();
  const ids = [
  'helpIcon', 'instructions', 'diyLayoutBtn', 'tutorialVideoBtn', 'tutorialVideoModal', 'tutorialVideoPlayer', 'successMessage', 'mode1Btn', 'mode2Btn', 'mode1BtnLabel', 'mode2BtnLabel', 'mode1RatioSwitch', 'mode2RatioSwitch', 'customRatioBtn', 'totalPrice', 'autoUnitPrice',
  'discount', 'discountOverlay', 'totalPriceError', 'discountError', 'discountOverlayError', 'paiDan', 'peiPei', 'boss', 'type', 'duration', 'note', 'surcharge', 'apModeRound', 'apModeHour',
- 'lockPeiPeiBtn', 'unlockPeiPeiBtn', 'peiPeiLockInfo', 'lockedPeiPeiName',
- 'lockPaiDanBtn', 'unlockPaiDanBtn', 'paiDanLockInfo', 'lockedPaiDanName', 'peiPeiCount',
+ 'lockPeiPeiBtn',
+ 'lockPaiDanBtn', 'peiPeiCount',
  'peiPeiCountValue', 'addBossBtn', 'bossMemoryList', 'bossNameInput', 'bossPaiDanInput',
  'bossDiscountInput', 'bossMemTabs', 'bossMemForm', 'bossNew', 'bossMemSearchInput', 'recentBossList', 'bossCancelEditBtn', 'calculateBtn', 'clearAllBtn', 'discountedPrice',
  'groupCommission', 'platformCommission', 'earnings', 'orderOutput', 'groupPercent',
@@ -23984,7 +23897,7 @@ this.scheduleLazyFeatureLoad();
  'patModeBtn', 'atModeBtn', 'chainModeBtn', 'extractModeInfo', 'pasteBtn', 'openSavedNamesBtn', 
  'bossSuggestList',
  'confirmModal', 'confirmMessage', 'confirmYes', 'confirmNo', 'confirmAppend',
- 'lockBossBtn', 'unlockBossBtn', 'bossLockInfo', 'lockedBossName',
+ 'lockBossBtn',
  'enhancedCorrectionModal', 'savedNamesModal', 'savedNamesList', 'savedNamesMeta', 'savedNamesTabs',
  'savedNamesSearchInput', 'savedNamesSearchClearBtn', 'savedNamesAddInput', 'savedNamesAddBtn', 'undoLearningData',
  'namesNew', 'namesForm', 'namesCancel',
@@ -24048,9 +23961,9 @@ this.scheduleLazyFeatureLoad();
  this.el.inputClearBtns = document.querySelectorAll('.input-clear-btn');
  this.el.inputClearBtnByTarget = Object.fromEntries(Array.from(this.el.inputClearBtns, btn => [btn.dataset.target, btn]));
  this._lockedFieldConfigs = [
- { key: 'peiPei', stateKey: 'lockedPeiPei', lockBtn: this.el.lockPeiPeiBtn, unlockBtn: this.el.unlockPeiPeiBtn, infoEl: this.el.peiPeiLockInfo, nameEl: this.el.lockedPeiPeiName, label: '陪陪昵称', shortLabel: '陪陪' },
- { key: 'paiDan', stateKey: 'lockedPaiDan', lockBtn: this.el.lockPaiDanBtn, unlockBtn: this.el.unlockPaiDanBtn, infoEl: this.el.paiDanLockInfo, nameEl: this.el.lockedPaiDanName, label: '派单昵称', shortLabel: '派单' },
- { key: 'boss', stateKey: 'lockedBoss', lockBtn: this.el.lockBossBtn, unlockBtn: this.el.unlockBossBtn, infoEl: this.el.bossLockInfo, nameEl: this.el.lockedBossName, label: '老板昵称', shortLabel: '老板' }
+ { key: 'peiPei', stateKey: 'lockedPeiPei', lockBtn: this.el.lockPeiPeiBtn, label: '陪陪昵称', shortLabel: '陪陪' },
+ { key: 'paiDan', stateKey: 'lockedPaiDan', lockBtn: this.el.lockPaiDanBtn, label: '派单昵称', shortLabel: '派单' },
+ { key: 'boss', stateKey: 'lockedBoss', lockBtn: this.el.lockBossBtn, label: '老板昵称', shortLabel: '老板' }
  ];
  this._lockedFieldConfigByKey = Object.fromEntries(this._lockedFieldConfigs.map(config => [config.key, config]));
 
