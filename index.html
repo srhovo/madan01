@@ -6,7 +6,7 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <meta name="robots" content="noindex,nofollow">
  <meta name="theme-color" content="#f2f5fa">
- <title>码单器 · 8.4.59-beta.2</title>
+ <title>码单器 · 8.4.60-beta</title>
  <style>
  :root {
  /* 颜色变量 */
@@ -4261,7 +4261,7 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
  <h2 id="sheetTitle">管理</h2>
  <button id="sheetClose" type="button" data-modal-close="deskSheet" aria-label="关闭面板"><svg aria-hidden="true" class="di"><use href="#di-close"></use></svg></button></div>
  <div id="sheetBody" class="sheet-body">
- <div class="desk-menu" id="deskHome"><h3>记忆与规则</h3><button type="button" id="bossMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-person"></use></svg>老板记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="priceMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-book"></use></svg>单价记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="namesSetting"><svg aria-hidden="true" class="di"><use href="#di-scan"></use></svg>名字与学习<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="customRatioBtn"><svg aria-hidden="true" class="di"><use href="#di-ratio"></use></svg>自定义比例<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><h3>设置与帮助</h3><button type="button" id="dataPortabilityBtn"><svg aria-hidden="true" class="di"><use href="#di-backup"></use></svg>数据备份<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="goWechat"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>微信跳转<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="helpIcon"><svg aria-hidden="true" class="di"><use href="#di-help"></use></svg>使用说明与教程<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="contactBtn"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>定制与建议<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><p>版本 8.4.59-beta.2 · 本机独立保存<br>可从正式版导出备份，再在这里导入。</p></div>
+ <div class="desk-menu" id="deskHome"><h3>记忆与规则</h3><button type="button" id="bossMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-person"></use></svg>老板记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="priceMemTabBtn"><svg aria-hidden="true" class="di"><use href="#di-book"></use></svg>单价记忆库<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="namesSetting"><svg aria-hidden="true" class="di"><use href="#di-scan"></use></svg>名字与学习<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="customRatioBtn"><svg aria-hidden="true" class="di"><use href="#di-ratio"></use></svg>自定义比例<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><h3>设置与帮助</h3><button type="button" id="dataPortabilityBtn"><svg aria-hidden="true" class="di"><use href="#di-backup"></use></svg>数据备份<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="goWechat"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>微信跳转<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="helpIcon"><svg aria-hidden="true" class="di"><use href="#di-help"></use></svg>使用说明与教程<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><button type="button" id="contactBtn"><svg aria-hidden="true" class="di"><use href="#di-chat"></use></svg>定制与建议<svg aria-hidden="true" class="di"><use href="#di-arrow"></use></svg></button><p>版本 8.4.60-beta · 本机独立保存<br>可从正式版导出备份，再在这里导入。</p></div>
  <div id="ratioChoices" hidden></div>
  <div id="sheetRoster" hidden></div>
  <div class="memory-section" id="sheetMemory" hidden><!-- 老板记忆库面板 -->
@@ -4778,10 +4778,10 @@ html body #typeSuggestList[data-suggestion-owner="surcharge"] {display:none!impo
 
 
  <script>
-const APP_VERSION = '8.4.59-beta.2';
+const APP_VERSION = '8.4.60-beta';
 const MESSAGE_DURATION_MS = 3000;
 // madan01 专用，独立存储，不执行正式版热更新或统计。
-const TUTORIAL_VIDEO_URL = 'https://cdn.jsdmirror.com/gh/srhovo/tutorialvideo@3a4f30f367cf302163ee14b38f7a6e9c5de6ce3a/video.mp4';
+const TUTORIAL_VIDEO_URL = 'https://cdn.jsdmirror.com/gh/srhovo/tutorialvideo@d93820ef9e7b0ce223070d4b11d67f18437d033a/video.mp4';
 const WECHAT_OPEN_URL = 'weixin://'; // 生成订单后尝试唤起微信主界面
  // 核心存储 key：history、bossMemory、priceMemory、priceLibraries、modeRatios、enhancedNameExtractorData、recentBosses。
  // 核心存储 key：hiddenModules、layoutTemplates、lockedPeiPei/lockedPaiDan/lockedBoss；旧 key 禁止改名以免丢本地数据。
