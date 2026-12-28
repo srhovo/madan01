@@ -771,7 +771,7 @@ window.DataPortabilityFeature = class {
  return;
  }
  const message = undone ? '已撤销本次导入' : mode === 'overwrite' ? '覆盖导入完成' : '合并导入完成';
- if (this.app.showSuccess(message)) this._dismissResultToast = this.app.dismissToast;
+ if (this.app.showSuccess(message)) this._dismissResultToast = this.app._activeToast?.dismiss;
  btn.dataset.result = 'success';
  btn.innerHTML = '<svg class="di" aria-hidden="true"><use href="#di-check"></use></svg>';
  btn.append(undone ? '已撤销' : '导入成功');
