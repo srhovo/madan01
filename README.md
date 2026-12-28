@@ -1,10 +1,19 @@
 # madan01
 
-[打开码单器 beta 版](https://srhovo.github.io/madan01/) · **8.4.58-beta** · [正式版基线 8.4.57](https://github.com/srhovo/madan/tree/ae2f98de72a715d145f38a379b993c490fb4acb6)
+[打开码单器 beta 版](https://srhovo.github.io/madan01/) · **8.4.59-beta** · [正式版 8.4.58](https://github.com/srhovo/madan/tree/0ceefbaf904e6fb3a350736c31beac09b5a6ba34)
 
 这里用于手机和电脑上的实际验收。页面左上角有「beta」标记，完整版本号在「管理」底部。此前使用过 madan01 的用户可以用同一浏览器直接刷新，沿用本机的记忆库、锁定昵称、比例及历史记录。
 
-## 这次更新
+## 导入备份后怎么确认结果
+
+在「管理 → 数据备份」选择文件、粘贴备份或选择 Club。看到蓝色的「预览已就绪」时还没有导入。核对内容和导入方式后，点「确认导入」。覆盖导入仍需再次确认。
+
+- **导入成功**　留在当前页，原按钮显示对勾和「导入成功」。3 秒后变为「已导入」。结果区显示此次合并或覆盖的范围，以及当前数量。同一份预览不会因为连点而重复写入。
+- **接着导出**　点结果里的「去导出」即可核对导出范围。这里不会自动复制或下载。新库会出现在导出列表中，原本全选时会包含新库，手动只选部分库时保留仍存在的选择。请按需勾选历史记录、比例等资料后再点「导出备份」。
+- **想改选或撤销**　更换文件、修改内容、导入方式或价格库选择会重新进入预览。点「撤销本次导入」并确认，可恢复本次涉及的资料。撤销只保留最近一次，限当前页面内 30 分钟，刷新后失效。若相关资料后来又变动，程序会阻止直接覆盖。
+- **保存受限**　如果部分资料只写到了临时或备用存储，按钮会提示「保存受限」。请先导出备份，再刷新或关闭。写入失败时请根据提示检查恢复结果。
+
+## 8.4.58-beta 更新记录
 
 - 同一浏览器开着两个页面时，保存新单前先读取最新历史。删除或清空时若列表已变化，先刷新并提示重新选择。主存储拒绝写入时保留原记录或草稿，避免误报成功。
 - 导入备份后撤销，老板、派单、陪陪会回到导入前的输入状态。导入后手动改过的名字保留新值。选文件后又改了文本，按最后手填的草稿解析。
@@ -115,7 +124,7 @@ TEST_BROWSER=firefox npm run test:ui
 
 ### 升级、差分和性能复测
 
-将 [上版 8.4.58-test.5](https://github.com/srhovo/madan01/tree/31df444263d1a7fd7961fe0ca28e9a30ba32f2e0) 的 `index.html` 保存到仓库外的 `../baseline.html`。第一条命令会先在旧版开单，再切换到新版，用同一份浏览器资料验证升级。
+将 [上版 8.4.58-beta](https://github.com/srhovo/madan01/tree/8b122e8a3877000ea63696fab377f98fd2fe77a3) 的 `index.html` 保存到仓库外的 `../baseline.html`。第一条命令会先在旧版开单，再切换到新版，用同一份浏览器资料验证升级。
 
 ```sh
 node tests/release-ui.cjs ../baseline.html
@@ -127,6 +136,10 @@ node tests/workload-bench.cjs ../baseline.html index.html --queries
 ```
 
 [查看 beta 版测试记录](tests/beta.md)
+
+### 备份结果与继续导出（8.4.59-beta）
+
+运行 `CASE=importFeedback,exportAfterImport npm run test:release` 可单独检查导入反馈、撤销、直接转到导出和实际下载文件。需要对照其他浏览器时，可加上 `TEST_BROWSER=webkit` 或 `TEST_BROWSER=firefox`。运行 `node tests/workload-import.cjs` 可检查拒写回滚、重试和部分临时保存，运行 `node tests/backup-roundtrip.cjs` 可检查部分勾选、撤销与旧备份兼容。
 
 ### 区间单价（8.4.58-test.4 → 8.4.58-test.5）
 
