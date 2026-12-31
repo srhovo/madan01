@@ -1,18 +1,28 @@
 {
   "name": "madan01",
-  "version": "8.4.60-beta",
+  "version": "8.4.64-beta.1",
   "private": true,
   "description": "码单器独立验收环境。单文件应用，依赖仅用于本地测试。",
   "devDependencies": {
+    "acorn": "8.15.0",
+    "esbuild": "0.27.7",
+    "jose": "6.3.1",
     "jsdom": "29.1.1",
-    "typescript": "5.9.3",
-    "playwright": "1.66.1"
+    "playwright": "1.66.1",
+    "typescript": "5.9.3"
   },
   "scripts": {
     "test": "node tests/run.cjs",
     "typecheck": "tsc -p tests/tsconfig.json",
     "test:ui": "node tests/order-desk.cjs && node tests/tutorial-player.cjs",
     "test:release": "node tests/release-ui.cjs",
-    "test:full": "npm test && npm run test:ui && npm run test:release"
+    "test:full": "npm test && npm run test:ui && npm run test:release && npm run test:club",
+    "test:club": "node tests/club-service.cjs && node tests/club-auth.cjs && node tests/club-user.cjs index.source.html index.html && node tests/club-admin.cjs && node tests/club-bounds.cjs",
+    "build": "node tools/sync-club.cjs --check && node tools/build-page.cjs && node tools/build-club-service.cjs",
+    "build:check": "node tools/sync-club.cjs --check && node tools/build-page.cjs --check && node tools/build-club-service.cjs --check",
+    "test:equivalence": "node tests/startup-visual.cjs index.source.html index.html",
+    "test:ci": "npm run test:full && npm run test:equivalence",
+    "sync:club": "node tools/sync-club.cjs",
+    "build:club-service": "node tools/build-club-service.cjs --worker"
   }
 }

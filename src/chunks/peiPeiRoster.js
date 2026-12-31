@@ -253,4 +253,3 @@ window.PeiPeiRosterFeature = class {
     }
   }
 };
-

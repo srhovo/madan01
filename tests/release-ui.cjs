@@ -17,6 +17,14 @@ const click = async selector => {await el(selector).first().click();};
 const tap = key => click('#'+key);
 const text = key => id(key).textContent();
 const read = key => id(key).inputValue();
+const paste = async raw=>{
+ // 模拟不提供 Clipboard.readText 的内置浏览器，走用户可用的备用粘贴框。
+ await tap('dpPasteBtn');
+ await id('dpImportText').fill(raw);
+ await wait(v=>orderCalculator.dataPortabilityFeature.readImportText()===v,raw);
+ assert.equal(await read('dpImportText'),'');
+ assert.equal(await id('dpImportText').isVisible(),false);
+};
 const wait = (fn,arg) => page.waitForFunction(fn,arg,{timeout:5000});
 const ready = () => wait(()=>window.orderCalculator?._initialized);
 const count = n => wait(n=>orderCalculator.history.length===n,n);
@@ -141,7 +149,9 @@ async function restore(){
  const file = async raw => {
    const choose=page.waitForEvent('filechooser');await tap('dpSelectFileBtn');
    await (await choose).setFiles({name:'data.json',mimeType:'application/json',buffer:Buffer.from(raw)});
-   await check('dpImportText',raw);
+   await wait(v=>orderCalculator.dataPortabilityFeature.readImportText()===v,raw);
+   assert.equal(await read('dpImportText'),'');
+   assert.doesNotMatch(await text('dpPanelImport'),/backupType/);
  };
  const invalid=downloaded.replace('锁定老板','意外改动');
  assert.notEqual(invalid,downloaded);
@@ -166,7 +176,7 @@ async function importFeedback(){
  await start(html,320,568);await data();
  const apply=id('dpApplyImportBtn'),undo=id('dpUndoImportBtn');
  const draft=JSON.stringify({modules:{bossMemory:[{name:'小鱼'}]}});
- await id('dpImportText').fill(draft);await el('#dpApplyImportBtn:enabled').waitFor();
+ await paste(draft);await el('#dpApplyImportBtn:enabled').waitFor();
  assert.match(await text('successMessage'),/预览已就绪/);
  assert.equal(await apply.textContent(),'确认导入');
  await apply.scrollIntoViewIfNeeded();
@@ -204,12 +214,12 @@ async function importFeedback(){
  await apply.tap();await tap('confirmNo');
  assert.equal(await apply.isEnabled(),true);
  await tap('dpImportMerge');await apply.tap();
- await id('dpImportText').fill('{broken}');
+ await paste('{broken}');
  await wait(()=>document.querySelector('#successMessage').classList.contains('error'));
  assert.equal(await apply.isDisabled(),true);
  assert.equal(await apply.textContent(),'确认导入');
  assert.equal(await el('.dp-receipt').count(),0);
- await id('dpImportText').fill(draft);await el('#dpApplyImportBtn:enabled').waitFor();
+ await paste(draft);await el('#dpApplyImportBtn:enabled').waitFor();
  await apply.tap();await tap('sheetBack');await tap('dataPortabilityBtn');
  await el('#dpApplyImportBtn:enabled').waitFor();
  await page.waitForTimeout(3100);
@@ -239,7 +249,7 @@ async function exportAfterImport(){
  const initial=await names();
  const priceLibraries={activeLibraryId:'w',libraries:[{name:'冬日价格表',id:'w',items:[{serviceType:'星耀',unitPrice:18,settleType:'round'}]}]};
  const draft=JSON.stringify({modules:{priceLibraries}});
- await id('dpImportText').fill(draft);await el('#dpApplyImportBtn:enabled').waitFor();
+ await paste(draft);await el('#dpApplyImportBtn:enabled').waitFor();
  await tap('dpApplyImportBtn');
  assert.doesNotMatch(await text('dpPreview'),/将新增|将直接合并|将用选中/);
  assert.match(await text('dpPreview'),/已合并 1 个价格库/);
@@ -268,7 +278,7 @@ async function exportAfterImport(){
 async function pendingImport(){
  await start(html);await data();
  const draft=JSON.stringify({modules:{bossMemory:[{name:'手填'}]}});
- await id('dpImportText').fill(draft);await tap('sheetClose');
+ await paste(draft);await tap('sheetClose');
  await page.waitForTimeout(620);
  assert.equal(await page.evaluate(()=>orderCalculator.dataPortabilityFeature.lastImport),null);
  assert.doesNotMatch(await text('successMessage'),/解析成功/);
@@ -280,10 +290,11 @@ async function pendingImport(){
  await id('dpFileInput').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(draft)});
  await wait(()=>!!window.finishRead);
  const newer=draft.replace('手填','新草稿');
- await id('dpImportText').fill(newer);
+ await paste(newer);
  await page.evaluate(raw=>window.finishRead(raw),draft);
  await el('#dpApplyImportBtn:enabled').waitFor();
- assert.equal(await read('dpImportText'),newer);
+ assert.equal(await read('dpImportText'),'');
+ assert.equal(await page.evaluate(()=>orderCalculator.dataPortabilityFeature.readImportText()),newer);
  await tap('dpApplyImportBtn');
  await wait(()=>orderCalculator.bossMemory.some(b=>b.name==='新草稿'));
  await reload();assert.deepEqual(await page.evaluate(()=>orderCalculator.bossMemory.map(b=>b.name)),['新草稿']);
@@ -381,11 +392,15 @@ async function external(){
    const json=key==='index.json'?{clubs:[{file:'test.json',label:'样例'}]}:{modules:{bossMemory:[{name:'样例老板'}]}};
    return r.fulfill({headers,json});
  });
- await tap('dpSelectClubBtn');await el('#clubSelectModal').waitFor({state:'hidden'});
- assert.match(await text('successMessage'),/未配置/);
- await tap('dpSelectClubBtn');await click('.club-select-item');
+ await page.route('https://madan01-clubs.ovosrh.workers.dev/**',r=>r.abort());
+ await tap('dpSelectClubBtn');await el('#clubSelectList [data-club-action=retry]').waitFor();
+ assert.match(await text('clubSelectList'),/无法连接/);
+ await click('#clubSelectList [data-club-action=retry]');await click('.club-select-item');
+ await click('[data-club-action=once]');
  await el('#dpApplyImportBtn:enabled').waitFor();
- assert.match(await read('dpImportText'),/样例老板/);
+ assert.equal(await read('dpImportText'),'');
+ assert.match(await text('dpPreview'),/老板记忆库.*1 条/);
+ assert.equal(await page.evaluate(()=>orderCalculator.dataPortabilityFeature.lastImport.modules.bossMemory[0].name),'样例老板');
  assert.deepEqual(await page.evaluate(()=>orderCalculator.bossMemory),[]);
  await tap('dpApplyImportBtn');await wait(()=>orderCalculator.bossMemory[0]?.name==='样例老板');
  assert.deepEqual(files,['index.json','index.json','test.json']);

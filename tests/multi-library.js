@@ -35,7 +35,7 @@ const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..');
-const HTML = path.join(ROOT, 'index.html');
+const HTML = path.join(ROOT, 'index.source.html');
 const html = fs.readFileSync(HTML, 'utf8');
 
 let fail = 0;
@@ -779,7 +779,7 @@ function useLibraries(app, store, data) {
      注意这里必须**替换**那一行，不能在前面再插一行同名 const ——
      插进去会变成 `Identifier 'owner' has already been declared` 的语法错误，
      整个页面起不来，断言就测不到想测的东西（实测踩过这个坑）。 */
-  const ownerAnchor = ' const owner = this.findLibraryOwningRule(ruleId) || this.priceLibraryStore.getActiveLibrary(this.priceLibraries);';
+  const ownerAnchor = ' const owner = this.findLibraryOwningRule(ruleId) || this.priceLibraryStore.getActiveLibrary(this.app.lookupPriceLibraries);';
   const alwaysActive = html.replace(
     ownerAnchor,
     ' const owner = this.priceLibraryStore.getActiveLibrary(this.priceLibraries);'

@@ -1,0 +1,93 @@
+/* 复用桌面与移动设备现有的抽屉和色板，未订阅时不占用开单区域。 */
+#md :is(#clubSelectModal,#clubPriceView,#dpPanelImport) [hidden],
+#md :is(#clubSourceHint,#clubPriceView,#clubStamp)[hidden]{display:none!important}
+#md #clubStamp,#md #clubSourceHint{
+ display:block;width:100%;min-height:44px;text-align:left;font:inherit;font-size:13px;font-weight:600;
+ background:var(--tint);color:#224fa9;border:0;border-radius:10px;padding:8px 12px;margin:0 0 8px;
+ line-height:1.5;overflow-wrap:anywhere
+}
+#md #clubSourceHint{background:#fff3dc;color:#7c4800}
+#md #priceMemPanel .cl-using>:not(#clubPriceView,#clubSourceHint){display:none!important}
+#md #bossMemTabs.with-club{grid-template-columns:repeat(3,minmax(0,1fr))}
+#md #clubBossList[hidden]{display:none!important}
+#md #clubBossList .cl-quote{width:100%;border:0;border-bottom:1px solid var(--hair);background:white;color:var(--ink);text-align:left;min-height:54px;line-height:1.5}
+#md #clubBossList .cl-quote b{flex:none;color:var(--blue)}
+#md #clubPriceTransfer .cl-pair{margin-top:10px}
+#md #clubSelectModal .sheet-head h2{flex:1;outline:none}
+#md #clubSelectList,#md #clubPriceView{margin:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);line-height:1.5}
+#md #clubSelectList .cl-choice,#md #dpSelectClubBtn.cl-choice{
+ width:100%;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;
+ border:1px solid #d9e3f3;border-radius:14px;background:white;color:var(--ink);
+ box-shadow:none;padding:14px;text-align:left;line-height:1.45
+}
+#md #dpSelectClubBtn.cl-choice{background:var(--tint);border-color:#d5e2fc;margin-top:12px}
+#md .cl-choice>span:first-child{min-width:0}
+#md .cl-choice>span:last-child{font-size:24px;line-height:1;color:var(--blue)}
+#md :is(.cl-choice,.cl-quote,.cl-info) strong{font-size:15px;color:var(--ink);font-weight:650;display:block;overflow-wrap:anywhere}
+#md #dpSelectClubBtn strong{color:#244fa7;font-size:16px}
+#md :is(.cl-choice,.cl-quote,.cl-info) small,#md .cl-note,#md #dpPreview .dp-import-price-option small{
+ display:block;font-size:13px;line-height:1.55;color:var(--sub);word-break:normal;overflow-wrap:anywhere;margin:3px 0 0;font-weight:400
+}
+#md .cl-choice em,#md .cl-state,#md .cl-quote b{
+ color:#0f7152;font-size:13px;font-weight:600;font-style:normal
+}
+#md .cl-state{background:#eaf8f1;border-radius:10px;padding:9px 12px}
+#md .cl-choice em{margin-left:6px}
+#md .cl-info strong{font-size:20px}
+#md .cl-counts,#md .cl-pair,#md .cl-head,#md .cl-lib,#md .cl-search,#md .cl-edit{
+ display:flex;gap:8px;align-items:center;min-width:0
+}
+#md .cl-pair,#md .cl-counts,#md .cl-head{flex-wrap:wrap}
+#md .cl-counts span{border-radius:8px;border:1px solid var(--hair);padding:6px 8px;font-size:13px;color:#425673;background:var(--pale)}
+#md .cl-counts b{color:var(--ink)}
+#md .cl-pair>*{flex:1 1 auto;white-space:normal;overflow-wrap:anywhere}
+#md .cl-head strong{flex:1;overflow-wrap:anywhere;font-weight:650}
+#md .cl-head,#md .cl-lib{font-size:14px}
+#md .cl-changes{border-radius:10px;border:1px solid var(--hair);font-size:14px;padding:10px 12px}
+#md .cl-changes summary{cursor:pointer;line-height:24px;min-height:44px;margin:-10px 0;padding:10px 0;color:var(--blue)}
+#md .cl-changes .cl-note{padding:6px 0}
+#md :is(#clubSelectList,#clubPriceView) .cl-btn,#md .cl-tab,#md #dpDiscard{
+ border:1px solid var(--line);border-radius:11px;min-height:44px;min-width:0;background:white;
+ color:var(--ink);font-weight:600;font-size:14px;line-height:1.4;padding:8px 12px;box-shadow:none
+}
+#md :is(#clubSelectList,#clubPriceView) .cl-primary{background:var(--blue);border-color:var(--blue);color:white;font-size:15px;min-height:46px}
+#md :is(#clubSelectList,#clubPriceView) .cl-link,#md #dpDiscard{color:var(--blue);background:none;border:0;padding:6px 5px}
+#md #clubSelectList .cl-btn{text-align:center}
+#md #clubSelectList .cl-danger,#md .cl-alert{color:#ab3129}
+#md #clubSelectList .cl-alert{padding:10px 12px;background:#fff0ec;border-radius:10px}
+#md #clubPriceView :is(input,select){font-size:16px;min-width:0;flex:1;min-height:44px;background:white;border-radius:11px;padding:8px 10px;border:1px solid var(--line);color:var(--ink);margin:0}
+#md .cl-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#eef2f9;padding:3px;border-radius:13px;gap:2px}
+#md .cl-tabs .cl-tab{background:none;border:0;padding:4px 0;color:#526682}
+#md .cl-tabs .cl-tab span{font-size:12px;font-variant-numeric:tabular-nums}
+#md .cl-tab[aria-pressed="true"]{background:white;color:var(--blue);box-shadow:0 1px 5px #0a224315}
+#md .cl-search .cl-tab[aria-pressed="true"]{background:var(--tint);box-shadow:none}
+#md .cl-quote{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0}
+#md .cl-line,#md .cl-stale{border-bottom:1px solid var(--hair)}
+#md #clubPriceView .cl-fill{flex:1;border:0;font-weight:400;text-align:left;padding:7px 0;border-radius:8px}
+#md #clubPriceView .cl-edits{display:grid;flex:none}
+#md #clubPriceView .cl-edits .cl-btn{font-size:13px}
+#md .cl-stale span,#md .cl-quote span{min-width:0}
+#md .cl-edit{padding:4px 0 12px}
+#md #clubRows .cl-edit .cl-btn{font-size:14px;white-space:nowrap}
+#md #clubRows>.cl-btn{width:100%;margin:8px 0}
+#md #confirmMessage{white-space:pre-line;overflow-wrap:anywhere}
+#md #dpPanelImport .dp-local-title{margin-top:20px}
+#md #dpPanelImport #dpImportText{
+ margin:10px 0 0;height:48px;min-height:48px;resize:none;overflow:hidden;white-space:nowrap;
+ color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--blue)
+}
+#md #dpPanelImport #dpImportText::placeholder{color:var(--sub);-webkit-text-fill-color:var(--sub)}
+#md #dpDraft{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-top:4px}
+#md #dpDraft span{flex:1;overflow-wrap:anywhere}
+#md #dpPreview .dp-import-price-option{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px}
+#md #dpPreview .dp-import-price-option input{grid-row:span 2}
+#md #dpPreview .dp-import-price-option small{grid-column:2;font-size:12px}
+#md .desk-surface :is(.cl-choice,.cl-btn,.cl-tab,#dpDiscard):enabled:active{filter:brightness(.94)}
+#md .desk-surface :is(.cl-choice,.cl-btn,.cl-tab,#dpDiscard):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:355px){
+ #md .cl-tabs .cl-tab{font-size:13px}
+ #md .cl-tabs .cl-tab span{display:block}
+ #md #clubPriceView .cl-head strong{flex-basis:100%}
+ #md #clubSelectList .cl-pair{gap:4px}
+ #md #clubSelectList .cl-pair .cl-btn{font-size:13px;padding-inline:5px}
+}

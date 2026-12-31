@@ -669,17 +669,17 @@ async function management(){
  // Closing before either network response must leave the import draft alone.
  await page.evaluate(()=>{
    const data=orderCalculator.dataPortabilityFeature;
-   data.fetchClubList=()=>new Promise(done=>{window.finishList=done});
+   orderCalculator.club.list=()=>new Promise(done=>{window.finishList=done});
    data.fetchJson=()=>new Promise(done=>{window.finishFile=done});
-   document.getElementById('dpImportText').value='未提交的草稿';
+   data.acceptDraft('未提交的草稿','已粘贴备份');
  });
  await tap('dpSelectClubBtn');await is('clubSelectModal');await back();await is('dataPortabilityPanel');
  await page.evaluate(()=>window.finishList([]));await wait(75);await is('clubSelectModal',false);
  await tap('dpSelectClubBtn');
- await page.evaluate(()=>window.finishList([{label:'示例',file:'demo.json',description:'本地测试'}]));
- await click('.club-select-item');await back();
+ await page.evaluate(()=>window.finishList([{id:'demo',label:'示例',legacy:'demo.json'}]));
+ await click('.club-select-item');await click('[data-club-action=once]');await back();
  await page.evaluate(()=>window.finishFile({modules:{}}));await wait(75);
- assert.equal(await val('dpImportText'),'未提交的草稿');await is('dataPortabilityPanel');
+ assert.equal(await val('dpImportText'),'');assert.equal(await page.evaluate(()=>orderCalculator.dataPortabilityFeature.readImportText()),'未提交的草稿');await is('dataPortabilityPanel');
  await back();await tap('customRatioBtn');await fill({customGroupRatio:'9'});
  await back();await is('confirmModal');await tap('confirmNo');
  assert.equal(await val('customGroupRatio'),'9');await exit();await is('confirmModal');await tap('confirmYes');

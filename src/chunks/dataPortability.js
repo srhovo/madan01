@@ -23,7 +23,8 @@ window.DataPortabilityFeature = class {
  this._completedImport = null;
  this._resultTimer = null;
  this._importInputDebounceTimer = null;
- this._clubRequest = null;
+ this._draft = '';
+ this._sourceLabel = '';
  this.MEMEX_REPO = { owner: 'srhovo', repo: 'memex', branch: 'main', rawBase: 'https://madan.pages.dev/memex' };
  }
 
@@ -59,12 +60,16 @@ window.DataPortabilityFeature = class {
  return this.app.priceLibraryStore.createFromLegacy(this.app.priceMemory || []);
  }
 
+ countExactPrices(library) {
+ return library.items.length + (library.rules || []).filter(r=>r.kind==='exact'&&!r.legacyManaged).length;
+ }
+
  exportLibraryOptions(selected = null, priceData = this.getCurrentPriceLibrariesData()) {
  const app = this.app;
  return (priceData?.libraries || []).map(library => `
  <label class="dp-price-library-option" title="${app.escapeHtml(library.name)}">
  <input type="checkbox" class="dp-price-library-export" value="${app.escapeHtml(library.id)}" ${!selected || selected.has(library.id) ? 'checked' : ''}>
- <span>${app.escapeHtml(library.name)}（${library.items.length}条）</span>
+ <span>${app.escapeHtml(library.name)}（${this.countExactPrices(library)}条）</span>
  </label>`).join('') || '<div class="dp-price-library-empty">暂无可导出的价格库</div>';
  }
 
@@ -114,7 +119,14 @@ window.DataPortabilityFeature = class {
  this._eventScope.on(el.dpSelectFileBtn, 'click', () => { if (el.dpFileInput) { el.dpFileInput.value = ''; el.dpFileInput.click(); } });
  this._eventScope.on(el.dpFileInput, 'change', event => this.readSelectedFile(event.currentTarget));
  this._eventScope.on(el.dpSelectClubBtn, 'click', () => this.openClubSelect());
- this._eventScope.on(el.clubSelectList, 'click', event => this.handleClubListClick(event));
+ this._eventScope.on(document.getElementById('dpPasteBtn'),'click',()=>this.pasteBackup());
+ this._eventScope.on(document.getElementById('dpDiscard'),'click',()=>this.acceptDraft('',''));
+ this._eventScope.on(el.dpImportText,'paste',event=>{
+   const text=event.clipboardData?.getData('text/plain');
+   if(!text)return;
+   event.preventDefault();
+   this.acceptDraft(text,'已粘贴备份');
+ });
  this._eventScope.on(el.dpImportText, 'input', () => this.handleImportInput());
  this._eventScope.on(el.dpTabs, 'click', event => {
  const btn = event.target.closest('.pm-tab');
@@ -632,21 +644,21 @@ window.DataPortabilityFeature = class {
  }
 
  getImportMode() { return this.app.el.dpImportOverwrite?.checked ? 'overwrite' : 'merge'; }
- readImportText() { return String(this.app.el.dpImportText?.value ?? '').trim(); }
+ readImportText() { return String(this.app.el.dpImportText?.value || this._draft || '').trim(); }
 
  extractJsonText(text) {
  const raw = String(text ?? '').trim();
  if (!raw) throw new Error('请先粘贴备份内容或选择备份文件');
  const start = raw.indexOf('{');
  const end = raw.lastIndexOf('}');
- if (start < 0 || end <= start) throw new Error('未识别到 JSON 备份内容');
+ if (start < 0 || end <= start) throw new Error('没有识别出备份，请重新复制完整内容或选择备份文件');
  return raw.slice(start, end + 1);
  }
 
  parseBackupText(text) {
  const data = JSON.parse(this.extractJsonText(text));
  const modules = data?.modules && typeof data.modules === 'object' && !Array.isArray(data.modules) ? data.modules : null;
- if (!modules) throw new Error('备份格式不正确：缺少 modules');
+ if (!modules) throw new Error('没有找到可导入的项目，请选择码单器导出的完整备份');
  if (data.backupType && data.backupType !== this.backupType) throw new Error('备份类型不匹配');
  return this.migrateBackup({ ...data, modules });
  }
@@ -805,16 +817,17 @@ window.DataPortabilityFeature = class {
  else this._lastRenderedImport = backup;
  const modules = backup.modules || {};
  const done = this._completedImport?.backup === backup;
+ this.setDraftInfo(true);
  // 复用本轮校验结果。用户勾选变化与最终执行导入仍重新检查。
  const incoming = this.getIncomingPriceLibraries(backup);
- const ids = Object.keys(modules);
+ const ids = this.getModuleConfigs().map(x=>x.id).filter(k=>modules[k]!=null);
  const single = done && !incoming && ids.length === 1;
  const rows = ids.map(id => {
  if (id === 'priceLibraries') {
  const options = incoming.libraries.map(library => `
  <label class="dp-import-price-option" title="${this.app.escapeHtml(library.name)}">
  <input type="checkbox" class="dp-import-price-library" value="${this.app.escapeHtml(library.id)}" ${this.importPriceLibraryIds.has(library.id) ? 'checked' : ''}>
- <span>${this.app.escapeHtml(library.name)}（${library.items.length}条）</span>
+ <span>${this.app.escapeHtml(library.name)}</span><small>单价 ${this.countExactPrices(library)} · 区间 ${library.rules.filter(r=>r.kind==='rankRange').length} · 加价 ${library.surcharges.length} · 礼物 ${library.giftMemories.length}</small>
  </label>`).join('');
  return `<li>价格库：备份 ${incoming.libraries.length} 库 / 当前 ${this.countModule(id, currentData)} 库
  <div class="dp-import-price-block"><div class="dp-import-price-title">${done ? '本次选择的价格库' : '选择要导入的价格库'}</div><div class="dp-import-price-options">${options}</div></div></li>`;
@@ -829,11 +842,22 @@ window.DataPortabilityFeature = class {
  const warning = mode === 'overwrite' ? '<div class="dp-warning">覆盖导入会替换备份中包含模块的当前数据；价格库只使用上方勾选的库。</div>' : '';
  const capacity = this.getImportCapacityStatus(backup, mode, incoming, currentData);
  const capacityHtml = capacity.text ? `<div class="dp-capacity-note${capacity.ok ? '' : ' error'}">${this.app.escapeHtml(capacity.text)}</div>` : '';
+ const notices=[];
+ if(!done && mode==='merge') {
+   if(modules.bossMemory?.length){
+     const existing=new Set(this.app.bossMemory.map(x=>x.name.trim().toLowerCase()));
+     const count=Array.isArray(modules.bossMemory)?modules.bossMemory.filter(x=>existing.has(String(x?.name||'').trim().toLowerCase())).length:0;
+     if(count)notices.push('有 '+count+' 条老板记录与本机同名，请核对派单和折数。');
+   }
+   if(modules.history?.length)notices.push('合并后只保留最近 10 条历史记录。');
+ }
+ if(!done && this.app.club?.active)notices.push('只导入个人资料，已订阅的 Club 和个人价不受影响。');
+ const note=notices.map(t=>'<p class="cl-note">'+t+'</p>').join('');
  const title = backup.exportedAt ? `识别到备份：${this.app.escapeHtml(exportedAt)}` : '备份预览';
  const list = single ? '' : `<ul>${rows}</ul>`;
  this.app.setRenderedHtml(this.app.el.dpPreview, done
  ? list + this.importReceipt(backup, mode, capacity.selected, single ? rows : '')
- : title + list + capacityHtml + warning);
+ : title + list + capacityHtml + note + warning);
  return this.updateImportApplyState(backup, mode, capacity);
  }
 
@@ -861,28 +885,55 @@ window.DataPortabilityFeature = class {
  this.importPriceLibraryIds.clear();
  this._lastRenderedImport = null;
  if (this.app.el.dpApplyImportBtn) this.app.el.dpApplyImportBtn.disabled = true;
- if (this.app.el.dpPreview) this.app.el.dpPreview.textContent = '请选择文件、粘贴备份内容或选择 Club 后查看解析预览。';
+ if (this.app.el.dpPreview) this.app.el.dpPreview.textContent = '识别后先核对项目和数量，确认才会写入。';
+ this.setDraftInfo(false);
  }
 
+ // 原始内容只留在本页内存，手动粘贴的备用控件在同一事件内清空。
+ setDraftInfo(ready) {
+   const box=document.getElementById('dpDraft'), label=document.getElementById('dpDraftLabel');
+   if(box)box.hidden=!this._sourceLabel;
+   if(label)label.textContent=this._sourceLabel;
+   const modes=document.getElementById('dpModeBlock');
+   if(modes)modes.hidden=!ready;
+ }
+ acceptDraft(raw,label) {
+   this.cancelFileRead();
+   this._draft=String(raw||'').trim();
+   this._sourceLabel=label;
+   const {dpImportText,dpImportMerge,dpPreview}=this.app.el;
+   if(dpImportText)dpImportText.value='';
+   if(dpImportMerge)dpImportMerge.checked=true;
+   document.getElementById('dpManual').hidden=true;
+   this.resetPreview();
+   if(this._draft)this.parseImport();
+   else if(label)dpPreview.textContent='内容为空，请重新粘贴或选择完整的备份文件。';
+ }
  handleImportInput() {
- // 手动修改的草稿优先，早先选择的大文件不能在稍后覆盖它。
- this.cancelFileRead();
- this.resetPreview();
- this._importInputDebounceTimer = setTimeout(() => {
- this._importInputDebounceTimer = null;
- const text = this.readImportText();
- if (text) this.parseImport();
- }, 500);
+   this.acceptDraft(this.app.el.dpImportText.value,'已粘贴备份');
+ }
+ async pasteBackup() {
+   this.acceptDraft('','');
+   const seq=this._fileReadSeq;
+   try {
+     const data=await navigator.clipboard.readText();
+     if(seq!==this._fileReadSeq)return;
+     if(data?.trim())return this.acceptDraft(data,'已粘贴备份');
+   }catch{}
+   if(seq!==this._fileReadSeq)return;
+   document.getElementById('dpManual').hidden=false;
+   this.app.el.dpPreview.textContent='没有自动读到备份，请在上方长按粘贴，或选择备份文件。';
+   this.app.el.dpImportText.focus();
  }
 
- getMemexRepoUrl(file) {
+  getMemexRepoUrl(file) {
  return `${this.MEMEX_REPO.rawBase}/${encodeURIComponent(file)}?t=${Date.now()}`;
  }
 
  async fetchJson(url, errorMessage, controller = new AbortController()) {
  const timeoutId = setTimeout(() => controller.abort(), 8000);
  try {
- const response = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
+ const response = await fetch(url, { method: 'GET',credentials:'omit',referrerPolicy:'no-referrer',cache: 'no-store', signal: controller.signal });
  if (!response.ok) {
  const error = new Error(errorMessage || `请求失败: ${response.status}`);
  error.status = response.status;
@@ -902,86 +953,16 @@ window.DataPortabilityFeature = class {
  return clubs;
  }
 
- renderClubList(clubs) {
- const container = this.app.el.clubSelectList;
- if (!container) return;
- const html = clubs.map(club => {
- const label = this.app.escapeHtml(club.label || club.id || '未命名 Club');
- const desc = this.app.escapeHtml(club.description || `记忆库文件: ${club.file || '-'}`);
- return `<button class="club-select-item" type="button" data-club-file="${this.app.escapeHtml(club.file || '')}" data-club-label="${label}">
- <span class="club-select-item__label">${label}</span>
- <span class="club-select-item__desc">${desc}</span>
- </button>`;
- }).join('');
- container.innerHTML = html || '<div class="club-select-empty">暂无可用 Club</div>';
- }
+ openClubSelect() { return this.app.club.open(); }
+ closeClubSelect() { this.app.club.close(); }
 
- async openClubSelect() {
- if (this._clubRequest) return;
- const request = this._clubRequest = new AbortController();
- this.app.el.clubSelectList.innerHTML = '<div class="club-select-loading" role="status">正在读取 Club 清单…</div>';
- this.app.openModal(this.app.el.clubSelectModal);
+  parseImport({ silent=false } = {}) {
  try {
- const clubs = await this.fetchClubList(request);
- if (request !== this._clubRequest) return;
- this.renderClubList(clubs);
- } catch (error) {
- if (request !== this._clubRequest) return;
- this.closeClubSelect();
- this.handleClubError(error);
+ if(this.app.el.dpImportText?.value){
+   this._draft=this.app.el.dpImportText.value;
+   this.app.el.dpImportText.value='';
+   this._sourceLabel='已粘贴备份';
  }
- }
-
- closeClubSelect() {
- // 返回后即使旧请求已读完，也不能重新打开面板或改写导入草稿。
- this._clubRequest?.abort();
- this._clubRequest = null;
- this.app.closeModal(this.app.el.clubSelectModal);
- }
-
- handleClubError(error) {
- const message = error?.message || '无法连接记忆库仓库';
- const status = error?.status;
- let toast = message;
- if (error?.name === 'AbortError') toast = '请求超时，请检查网络后重试';
- else if (status === 404) toast = '记忆库仓库未配置 Club 清单';
- else if (status === 0 || !navigator.onLine) toast = '无法连接记忆库仓库，请检查网络';
- this.app.showError(toast);
- }
-
- handleClubListClick(event) {
- const item = event.target.closest('.club-select-item');
- if (!item) return;
- const file = item.dataset.clubFile;
- const label = item.dataset.clubLabel || file;
- if (!file) return;
- this.loadClubFile(file, label);
- }
-
- async loadClubFile(file, label) {
- const request = this._clubRequest;
- if (!request) return;
- const list = this.app.el.clubSelectList;
- if (list) list.innerHTML = `<div class="club-select-loading">正在加载 ${this.app.escapeHtml(label)}...</div>`;
- try {
- const data = await this.fetchJson(this.getMemexRepoUrl(file), '该 Club 记忆库文件不存在', request);
- if (request !== this._clubRequest) return;
- if (!data || typeof data !== 'object' || !data.modules) throw new Error('Club 记忆库数据格式错误');
- const text = JSON.stringify(data, null, 2);
- if (this.app.el.dpImportText) this.app.el.dpImportText.value = text;
- this.closeClubSelect();
- this.cancelFileRead();
- this.resetPreview();
- this.parseImport();
- } catch (error) {
- if (request !== this._clubRequest) return;
- this.closeClubSelect();
- this.handleClubError(error);
- }
- }
-
- parseImport({ silent=false } = {}) {
- try {
  const backup = this.parseBackupText(this.readImportText());
  this.lastImport = backup;
  this.initializeImportPriceSelection(backup);
@@ -994,7 +975,8 @@ window.DataPortabilityFeature = class {
  this.importPriceLibraryIds.clear();
  this._lastRenderedImport = null;
  if (this.app.el.dpApplyImportBtn) this.app.el.dpApplyImportBtn.disabled = true;
- const reason = error instanceof SyntaxError ? '备份内容不是完整的 JSON，请检查后重新粘贴或选取文件' : error.message || '备份解析失败';
+ this.setDraftInfo(false);
+ const reason = error instanceof SyntaxError || error instanceof TypeError ? '备份内容不完整，请重新粘贴或选择原备份文件' : error.message || '备份解析失败';
  if (this.app.el.dpPreview) this.app.el.dpPreview.textContent = reason;
  if (!silent) this.app.showError(reason);
  }
@@ -1028,19 +1010,19 @@ window.DataPortabilityFeature = class {
  async readSelectedFile(input = this.app.el.dpFileInput) {
  const file = input?.files?.[0];
  if (!file) return;
- this.cancelFileRead();
+ this.acceptDraft('','');
  const requestId = this._fileReadSeq;
- this.resetPreview();
+ this.app.el.dpPreview.textContent='正在读取备份文件…';
  try {
  const text = await this.readFileText(file, requestId);
  if (requestId !== this._fileReadSeq) return;
- if (this.app.el.dpImportText) this.app.el.dpImportText.value = text;
- this.parseImport();
+ this.acceptDraft(text,'来自文件 · '+(file.name||'备份'));
  } catch (error) {
  if (requestId !== this._fileReadSeq || error?.name === 'AbortError') return;
+ this.app.el.dpPreview.textContent='文件读取失败，请重新选择文件，或改用粘贴备份。';
  this.app.showError('读取备份文件失败');
  } finally {
- if (input) input.value = '';
+ if (input && input.files?.[0]===file) input.value = '';
  }
  }
 

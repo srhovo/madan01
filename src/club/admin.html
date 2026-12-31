@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Club 管理 · 码单器验收版</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<header class="mast"><div class="wrap line">
+ <h1>Club 管理</h1><span id="role"></span><button type="button" id="settings" data-act="settings" hidden>Club 与授权</button>
+</div></header>
+<main class="wrap" id="home">
+ <div id="notice" class="notice" hidden></div>
+ <section id="selector" class="line" hidden>
+  <select id="clubs" aria-label="当前管理的 Club"></select>
+  <button type="button" data-act="history">发布记录</button>
+ </section>
+ <div class="info" id="version" aria-live="polite">正在检查管理权限…</div>
+ <div class="panel" id="editor" hidden>
+  <div class="line controls">
+   <button type="button" data-act="import">导入备份</button>
+   <button type="button" data-act="export" class="ghost">导出公开资料</button>
+  </div>
+  <nav id="categories" aria-label="资料分类"></nav>
+  <div class="line" id="libraryTools">
+   <select id="libraries" aria-label="正在编辑的价格库"></select>
+   <button type="button" data-act="library">管理价格库</button>
+  </div>
+  <div class="line toolbar">
+   <input type="search" class="search" id="search" aria-label="搜索本类资料" placeholder="搜索名称、别名或关键词" autocomplete="off">
+   <button type="button" data-act="add" class="primary" id="add">新增</button>
+  </div>
+  <div id="subfilters" hidden></div>
+  <div id="entries"></div>
+ </div>
+ <section id="empty" class="panel" hidden></section>
+</main>
+<footer id="bar" hidden><div class="wrap line">
+ <div id="status" aria-live="polite"></div><button id="undo" data-act="undo" type="button">撤销</button>
+ <button type="button" id="preview" data-act="preview" class="primary">预览发布</button>
+</div></footer>
+<dialog id="drawer" aria-labelledby="sheetTitle">
+ <form id="form" autocomplete="off">
+  <div class="top line"><h2 id="sheetTitle"></h2><button type="button" class="ghost" data-act="dismiss">取消</button></div>
+  <div id="fields"></div>
+  <div class="sheetfoot">
+   <div id="error" role="alert" hidden></div>
+   <div id="sheetActions" class="line"></div>
+  </div>
+ </form>
+</dialog>
+<div id="feedback" role="status" hidden></div>
+<script>/* SCRIPT */</script>
+</body></html>

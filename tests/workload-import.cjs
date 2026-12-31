@@ -11,7 +11,7 @@ async function main(){
  a.handleError=(where,error)=>failures.push([where,error.message]);
  const legacy=dp.parseBackupText(JSON.stringify({modules:{priceMemory:[{serviceType:'测试',unitPrice:20,settleType:'round'}]}}));
  assert.equal(legacy.modules.priceLibraries.libraries[0].items[0].unitPrice,20);
- assert.throws(()=>dp.parseBackupText('{}'),/modules/);
+ assert.throws(()=>dp.parseBackupText('{}'),/没有找到可导入的项目/);
  const original=disk.set.bind(disk);
  const state=()=>copy([a.bossMemory,a.history,disk.get('bossMemory',null),disk.get('history',null)]);
  a.bossMemory=[{name:'导入前',paiDan:'甲',discount:0.8}];a.history=[];
