@@ -20,7 +20,7 @@ const scripts=['settlement-build.js','gift-combo.js','gift-fill-ui.js','price-al
  'rule-id-stability.js','star-ranges.cjs','history-refill.js','history-sync.cjs','multi-library.js','season-pair-switch.js',
  'amount-property.js','percent-card.js','wechat-jump.cjs','preview-boundaries.js','name-review.cjs',
  'duration.cjs','workload-check.cjs','workload-import.cjs','backup-roundtrip.cjs','nickname-storage.cjs','name-pure-regression.cjs',
- 'pinyin.cjs','startup-state.cjs','xss-import.js','price-index-diff.cjs'];
+ 'pinyin.cjs','startup-state.cjs','xss-import.js','price-index-diff.cjs','_anchors.js','club-demo.cjs'];
 const checks=[['tools/build-club-service.cjs','--check'],['tools/sync-club.cjs','--check'],['tools/build-page.cjs','--check'],['tests/build-page.cjs'],['tools/sync-pinyin.js','--check'],['tools/build-inline-chunks.js','--check'],['tools/sync-settlement.js','--check'],
  [require.resolve('typescript/bin/tsc'),'-p','tests/tsconfig.json'],...scripts.map(s=>['tests/'+s])];
 let failures=0;
