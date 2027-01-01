@@ -2,7 +2,11 @@
 
 [打开码单器 beta 版](https://srhovo.github.io/madan01/) · **8.4.64-beta.2** · [正式版基线 8.4.63](https://github.com/srhovo/madan)
 
-这里用于手机和电脑上的实际验收。页面左上角有「beta」标记，完整版本号在「管理」底部。此前使用过 madan01 的用户可以用同一浏览器直接刷新，沿用本机的记忆库、锁定昵称、比例及历史记录。
+**已验收，冻结保留。** 下雪已确认 `8.4.64-beta.2` 验收通过，锁定在 `madan01`，不发布到正式仓。正式版 [`srhovo/madan` 8.4.63](https://github.com/srhovo/madan/commit/39a99b505711d57bc7ebbe5a2e73cf05261674db) 保持不变。
+
+验收代码固定为 [`28c1949f1956a286048d5c269ea71d69a69fe785`](https://github.com/srhovo/madan01/commit/28c1949f1956a286048d5c269ea71d69a69fe785)。此后的文档提交不改变程序版本。后续新想法统一在独立测试版 `madan02` 验证，本次不创建新仓。请保留现有程序、Club 数据和线上服务，详见[工程约定](AGENTS.md)。
+
+原验收链接继续可用。页面左上角有「beta」标记，完整版本号在「管理」底部。此前使用过 madan01 的用户可以用同一浏览器直接刷新，沿用本机的记忆库、锁定昵称、比例及历史记录。
 
 ## 试用 Club 自动订阅
 
@@ -129,7 +133,7 @@
 
 ## 自动验证
 
-维护前先读 [AGENTS.md](AGENTS.md)。`index.source.html` 是可单独运行的完整可读版，`src` 下的模块是对应段落的维护源。`npm run build` 生成 `index.html` 和只读预演入口 `club-admin/index.html`。用户页面无需安装 npm 依赖。
+以下命令供在独立副本中复现验收结果。维护前先读 [AGENTS.md](AGENTS.md)。`index.source.html` 是可单独运行的完整可读版，`src` 下的模块是对应段落的维护源。`npm run build` 生成 `index.html` 和只读预演入口 `club-admin/index.html`。用户页面无需安装 npm 依赖。
 
 在仓库根目录使用 Node.js 24。已有 Chromium 时也可通过 `CHROME_PATH` 指定浏览器可执行文件。
 
