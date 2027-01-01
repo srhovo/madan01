@@ -86,7 +86,9 @@ function empty(text,retry='retry'){
 async function load(id=''){
   const account=await api({op:'list'});
   state.account=account;
-  $('role').textContent=account.root?'总管理员':'Club 管理员';
+  const role=account.root?'总管理员':'Club 管理员';
+  if(demo)$('role').textContent=role;
+  else $('role').innerHTML=button('account',role+' ▾','ghost');
   $('settings').hidden=!account.root;
   $('notice').hidden=!demo;
   if(demo)$('notice').textContent='本机预演 · 操作仅在这次打开的页面有效，刷新即还原。不会发布给用户，也不会真实授权。';
@@ -531,6 +533,13 @@ async function inspect(revision){
     (state.dirty?warn('当前有草稿，请先发布或撤销，再回退版本。'):'')+summaryRows,
     canRestore?'预览回退':'',canRestore?()=>preview(book.modules,revision):null,{back:history});
 }
+function accountMenu(){
+  if(demo || !state.account)return;
+  const hint=state.dirty?warn('当前仍有草稿。需要保留时请先取消，点「导出公开资料」保存到本机。'):'';
+  show('登录账号',note(state.account.email)+hint+
+    '<a href="/cdn-cgi/access/logout" class="session-logout">退出登录</a>'+
+    caption('退出后重新打开管理链接，可使用另一个已获授权的邮箱。'));
+}
 function settings(){
   const data=state.data;
   check(state.account.root,'需要总管理员权限');
@@ -539,7 +548,7 @@ function settings(){
   const html=button('create','添加 Club','primary wide')+
     (c?'<h3 class="section">'+esc(c.label)+' · 管理员</h3>'+note('下雪可管理所有 Club。这里只调整当前 Club 的权限。')+
       (members||caption('目前只有总管理员'))+button('grant','添加管理员','wide')+
-      '<h3 class="section">公开状态</h3>'+note('下架后不再提供下载。已保存的副本和个人价仍在用户本机。')+
+      '<h3 class="section">公开状态</h3>'+note('下架后不再提供下载。已保存的副本、个人价和折数仍在用户本机。')+
       button('visibility',c.enabled?'下架这个 Club':'重新上架',c.enabled?'remove':'ghost'):'');
   show('Club 与授权',html);
 }
@@ -587,7 +596,7 @@ async function switchClub(id){
   show('切换 Club',warn('尚有 '+state.changes.length+' 项修改未发布。切换后会放弃本页草稿。')+note('需要保留时请先取消并导出公开资料。'),'放弃并切换',go,{danger:true});
 }
 const actions={
-  retry:()=>load(),settings,grant:()=>grant(),revoke:i=>grant(+i),visibility,create:newClub,
+  retry:()=>load(),account:accountMenu,settings,grant:()=>grant(),revoke:i=>grant(+i),visibility,create:newClub,
   library:()=>editLibrary(),newlib:()=>editLibrary(true),removelib:removeLibrary,
   import:importBackup,export:download,history,inspect:i=>inspect(+i),undo,preview:()=>preview(state.draft),
   category:k=>{state.category=k;resetRows();render();$('categories').querySelector('[aria-pressed=true]').focus({preventScroll:true});},

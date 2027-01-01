@@ -26,13 +26,13 @@ async function inspect(browser,html,[width,height,large],data,write){
    });
    await p.goto(root);await p.waitForFunction(()=>window.orderCalculator?._initialized);
    await p.addStyleTag({content:'*,*:before,*:after {animation:none!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important} #successMessage,#errorMessage{visibility:hidden!important}'+
-    (large?'#md :is(.cl-btn,.cl-choice strong,.cl-choice small,.cl-note,.cl-tab,.cl-quote small,#confirmMessage,#dpPanelImport button){font-size:19px!important;line-height:1.5!important}':'')});
+    (large?'#md :is(.cl-btn,.cl-choice strong,.cl-choice small,.cl-note,.cl-tab,.cl-quote small,.cl-boss-action,#clubDiscountPreview,#confirmMessage,#dpPanelImport button){font-size:19px!important;line-height:1.5!important}':'')});
    const loc=s=>p.locator(s).first();
    const stable=()=>p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
    const screen=async name=>{
      await stable();
      const bad=await p.evaluate(()=>[document.documentElement,...document.querySelectorAll(
-      '.app-modal.active:not(.sheet-covered) :is(.sheet-body,.cl-quote,.cl-tabs,.cl-edit,.cl-btn,.cl-choice,.cl-pair,#dpPanelImport,#clubRows,#clubSelectList),#confirmMessage')].filter(el=>
+      '.app-modal.active:not(.sheet-covered) :is(.sheet-body,.cl-quote,.cl-tabs,.cl-edit,.cl-btn,.cl-choice,.cl-pair,#dpPanelImport,#clubRows,#clubSelectList,#clubBossList,.cl-boss-row,.cl-boss-action),#clubDiscountEditor,#confirmMessage')].filter(el=>
        el.clientWidth&&el.scrollWidth>el.clientWidth+1).map(el=>[el.id||el.className,el.scrollWidth,el.clientWidth]));
      assert.deepEqual(bad,[],width+' '+name+' 横向溢出 '+JSON.stringify(bad.slice(0,4)));
      const png=await p.screenshot({animations:'disabled',caret:'hide'});
@@ -75,6 +75,25 @@ async function inspect(browser,html,[width,height,large],data,write){
    await screen('manage');
    await hit(action('pause'));await hit(action('resume'),false);
    await hit(action('cancel'),false);
+   await hit(action('bosses'));await loc('#clubBossList').waitFor();
+   await screen('boss-list');
+   await hit('[data-discount-action="edit"]');
+   await loc('#clubDiscountInput').fill('8');await screen('boss-edit');
+   const visible=await p.evaluate(()=>{
+     const panel=document.querySelector('#confirmModal .confirm-content').getBoundingClientRect();
+     return ['confirmYes','confirmNo','clubDiscountInput','clubDiscountPreview'].every(id=>{
+       const r=document.getElementById(id).getBoundingClientRect();
+       return r.top>=panel.top-1&&r.bottom<=panel.bottom+1;
+     });
+   });
+   assert(visible,'个人折数操作区未完整显示 '+width+'×'+height);
+   if(large){
+     await hit('.cl-full-name summary');assert.match(await loc('.cl-full-name div').innerText(),/TeamPracticeLongName/);
+     await hit('.cl-full-name summary');
+   }
+   await hit('#confirmYes');await loc('[data-discount-action="restore"]').waitFor();
+   await screen('boss-mine');await hit('[data-discount-action="restore"]');
+   await hit('#confirmNo');
    assert.deepEqual(errors,[]);
    return pages;
  }catch(e){
@@ -89,12 +108,13 @@ async function inspect(browser,html,[width,height,large],data,write){
  try{
    for(const spec of cases){
      const m=fixture();
+     if(spec[2])m.bossMemory[0]={name:'TeamPracticeLongName'.repeat(4),paiDan:'派单昵称'.repeat(9),discount:0.9};
      if(spec[2])for(const item of m.priceLibraries.libraries[0].items)item.serviceType='TeamPracticeLongName'.repeat(3);
      const data=await prepareBook({id:'demo',label:spec[2]?'试用俱乐部A'.repeat(5):'试用俱乐部',revision:0},c.publicModules(m),'2026-12-12T09:00:00.000Z');
      const before=await inspect(browser,files[0],spec,data,false);
      const after=await inspect(browser,files[1],spec,data,true);
      assert.deepEqual(after,before,spec.join('×')+' 可读版和用户版绘制不一致');
-     console.log('PASS',spec.join('×'),before.length,'组订阅和个人价页面');
+     console.log('PASS',spec.join('×'),before.length,'组订阅、个人价与个人折数页面');
    }
    console.log('PASS',engine,'订阅及确认按钮高度下限',sizes.get(action('subscribe')),sizes.get('#confirmYes'),'已检查控件最小高度',Math.min(...sizes.values()));
  }finally{await browser.close();}

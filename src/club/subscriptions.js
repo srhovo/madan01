@@ -16,6 +16,7 @@ class ClubSubscriptions {
     this.filterMine = false;
     this.lastCheck = 0;
     this.rates = {};
+    this.bosses = new ClubBossDiscounts(this);
   }
   get active() { return this.state.clubs.find(c=>c.id === this.state.active); }
   get data() { return this.applied?.prices; }
@@ -24,11 +25,11 @@ class ClubSubscriptions {
   get book() { return this.applied?.book; }
   get openOrder() {
     const a = this.app;
-    return !!(Object.keys(this.rates).length || a.autoPriceFeature.projects?.length || a.historyFeature.editSession || ['type','totalPrice','autoUnitPrice','surcharge','duration','giftQuantity']
+    return !!(Object.keys(this.rates).length || a.autoPriceFeature.projects?.length || a.historyFeature.editSession || ['type','totalPrice','autoUnitPrice','surcharge','duration','giftQuantity','discount','discountOverlay']
       .some(k=>String(a.el.inputs[k]?.value || '').trim() !== '' && !(k==='giftQuantity' && a.el.inputs[k]?.value==='1')));
   }
   get editing() {
-    return this.openOrder || !!document.querySelector('#priceMemPanel [data-dirty="1"]') || !!this.editor;
+    return this.openOrder || this.bosses.busy || !!document.querySelector('#priceMemPanel [data-dirty="1"]') || !!this.editor;
   }
   init() {
     try { this.readDisk(); this.apply(); }
@@ -42,7 +43,7 @@ class ClubSubscriptions {
       if(e.target.id==='clubLibrary')this.changeLibrary(e.target.value);
     });
     bind('clubStamp','click',()=>this.app.desk.open('price'));
-    bind('clubBossList','click',e=>this.chooseBoss(e));
+    bind('clubBossList','click',e=>this.bosses.choose(e));
     bind('clubSelectList','change',e=>{if(e.target.id==='clubPriceFile')this.importPrices(e.target);});
     bind('clubSelectList','click',e=>this.handleDialog(e));
     window.addEventListener('online',()=>{this.renderStatus();this.checkUpdates(true);});
@@ -69,8 +70,17 @@ class ClubSubscriptions {
       ClubContract.check(ClubContract.validId(c.id) && !ids.has(c.id) && c.id===c.book?.clubId && ['live','paused','saved'].includes(c.mode));
       ids.add(c.id);
       c.book=this.validateBook(c.book);
+      this.bosses.reconcile(c);
       ClubContract.check(c.prices&&typeof c.prices==='object'&&!Array.isArray(c.prices)&&/^[a-f0-9]{64}$/.test(c.digest)&&typeof c.token==='string');
-      for(const p of Object.values(c.prices)){ClubContract.money(p.price);ClubContract.check(typeof p.meaning==='string');}
+      const rows=ClubContract.priceIndex(c.book);
+      for(const [key,p] of Object.entries(c.prices)){
+        ClubContract.money(p.price);ClubContract.check(typeof p.meaning==='string');
+        const row=rows.get(key);
+        // 旧版只有本机价格与当前官方快照。先在内存中补充连续版本，不单独写盘。
+        if(p.since===undefined && row)p.since=row.since;
+        if(!row?.enabled || row.meaning!==p.meaning || row.since!==p.since)p.orphan=true;
+      }
+      if(c.bossChanges)ClubContract.check(Array.isArray(c.bossChanges)&&c.bossChanges.every(x=>typeof x?.key==='string'&&x.key.startsWith('[')));
       if(c.totalChanges)ClubContract.check(Number.isSafeInteger(c.totalChanges)&&Array.isArray(c.changes));
       ClubContract.check(!c.lib||c.book.modules.priceLibraries?.libraries.some(l=>l.id===c.lib));
     }
@@ -95,7 +105,7 @@ class ClubSubscriptions {
   applyOrWait() {
     const active=this.active;
     const changed=active?.id!==this.book?.clubId || active?.book.revision!==this.book?.revision
-      || active?.lib!==this.applied?.selected || JSON.stringify(active?.prices)!==this.applied?.priceKey;
+      || active?.lib!==this.applied?.selected || (active?JSON.stringify([active.prices,active.bossDiscounts]):undefined)!==this.applied?.priceKey;
     if(!changed) { this.pending=false;this.renderStatus();return; }
     if(this.editing){this.pending=true;this.renderStatus();return;}
     this.apply();
@@ -117,7 +127,9 @@ class ClubSubscriptions {
         prices=this.app.priceLibraryStore.normalizeData({...sets,libraries:[chosen],activeLibraryId:chosen.id,mergedLibraryIds:[chosen.id]});
         ClubContract.check(prices && PriceRuleConflictEngine.validateData(prices).ok,'Club 价格规则有冲突');
       }
-      next={source:c,book:c.book,prices,selected:c.lib,priceKey:JSON.stringify(c.prices)};
+      next={source:c,book:c.book,prices,selected:c.lib,priceKey:JSON.stringify([c.prices,c.bossDiscounts]),
+        bossRows:this.bosses.project(c)};
+      next.bossKeys=new Set(next.bossRows.map(r=>r.key));
     }
     const changed=!!(this.applied || next);
     this.applied=next;this.pending=false;
@@ -140,42 +152,11 @@ class ClubSubscriptions {
     }
     this.renderStatus();this.renderPrices();
   }
+  renderBosses() { this.bosses.render(); }
+  confirm(message,options={}) {
+    return this.app.showConfirm(message,{...options,clubDialog:true});
+  }
   // 主动选择 Club 分成只用于本单，不修改个人默认档和旧单原比例。
-  renderBosses(){
-    const rows=this.book?.modules.bossMemory||[];
-    const f=this.app.bossMemoryFeature;
-    const tabs=this.node('bossMemTabs'),container=this.node('clubBossList');
-    if(!tabs||!container)return;
-    const active=rows.length>0;
-    tabs.classList.toggle('with-club',active);
-    const tab=this.node('clubBossTab');
-    if(!active){
-      tab?.remove();container.hidden=true;container.replaceChildren();
-      if(f._bossMemTab==='club')f.switchBossMemTab('memory');
-      return;
-    }
-    if(!tab)tabs.insertAdjacentHTML('beforeend','<button type="button" class="pm-tab" id="clubBossTab" data-tab="club" role="tab" aria-selected="false" aria-controls="clubBossList">Club</button>');
-    container.hidden=f._bossMemTab!=='club';
-    if(container.hidden)return;
-    const query=f.getBossMemSearchQuery();
-    this.filteredBosses=query?f.directory.findSuggestionsFromSources(rows,query,rows.length,'club').map(x=>x.boss):rows;
-    const item=(x,i)=>{
-      const hint=[x.paiDan?'派单 '+x.paiDan:'',OrderEngine.getDiscountText(x.discount)].filter(Boolean).join(' · ');
-      const content='<span><strong>'+this.esc(x.name)+'</strong><small>'+this.esc(hint)+'</small></span>';
-      return this.app.desk.fromMenu?'<div class="cl-quote">'+content+'</div>':
-        '<button class="cl-quote" type="button" data-boss-index="'+i+'">'+content+'<b>填入</b></button>';
-    };
-    container.innerHTML=this.small(this.book.label+' · 官方名单，个人记录保留在「老板记忆」')+
-      (this.filteredBosses.map(item).join('')||this.small('没有匹配的老板或派单'));
-  }
-  async chooseBoss(e){
-    const b=e.target.closest('[data-boss-index]');
-    if(!b || this.app.desk.fromMenu)return;
-    const row=this.filteredBosses[Number(b.dataset.bossIndex)];
-    if(!row)return;
-    this.app.desk.close(false);
-    await this.app.bossMemoryFeature.applyBossInfoRecord(row,{showMessage:true,focusNext:true});
-  }
   rateFor(key){return this.rates[key]||null;}
   resetRatio(key) {
     if(key){delete this.rates[key];return;}
@@ -202,7 +183,7 @@ class ClubSubscriptions {
     const a=this.app,key='mode'+a.currentMode,book=this.book;
     const rate=book?.modules.modeRatios?.[key]?.customRatios.find(r=>r.id===id);
     if(!rate || a.historyFeature.editSession)return;
-    if(!await a.showConfirm(book.label+' · '+rate.name+'\n团 '+rate.group+'% · 派 '+rate.platform+'% · 陪 '+rate.earning+
+    if(!await this.confirm(book.label+' · '+rate.name+'\n团 '+rate.group+'% · 派 '+rate.platform+'% · 陪 '+rate.earning+
       '%\n仅用于本单，清空本单后恢复个人设置。',{confirmText:'本单使用'}))return;
     if(book!==this.book||key!=='mode'+a.currentMode||a.historyFeature.editSession)return a.showInfo('资料已变化，请重新选择');
     this.rates[key]=rate;a.desk.close();
@@ -226,8 +207,10 @@ class ClubSubscriptions {
       ClubContract.check(normalized && normalized.libraries.length===m.priceLibraries.libraries.length && PriceRuleConflictEngine.validateData(normalized).ok,
         'Club 价格规则未通过检查，已保留本机版本');
     }
-    const {schema,clubId,label,revision,publishedAt}=book;
-    return {schema,clubId,label,revision,publishedAt,modules:m};
+    ClubContract.bossIndex(book);
+    ClubContract.priceIndex(book);
+    const {schema,clubId,label,revision,publishedAt,bossSince,priceSince}=book;
+    return {schema,clubId,label,revision,publishedAt,modules:m,bossSince,priceSince};
   }
   async resource(path,signal,maxBytes,expected='') {
     const controller=new AbortController();
@@ -278,15 +261,17 @@ class ClubSubscriptions {
   }
   mergeUpdate(c,book,digest) {
     const diff=ClubContract.diff(c.book.modules,book.modules);
-    const rows=new Map(ClubContract.entries(book.modules).map(r=>[r.key,r]));
+    const rows=ClubContract.priceIndex(book);
     for (const [key,mine] of Object.entries(c.prices)) {
       const row=rows.get(key);
-      if (!row || mine.meaning!==row.meaning || row.price==null || !row.enabled) mine.orphan=true;
+      if (!row || mine.since!==row.since || mine.meaning!==row.meaning || row.price==null || !row.enabled) mine.orphan=true;
     }
     if(!book.modules.priceLibraries?.libraries.some(l=>l.id===c.lib)) c.lib=book.modules.priceLibraries?.activeLibraryId || '';
     c.changes=diff.slice(0,100);
     c.totalChanges=diff.length;
+    c.bossChanges=this.bosses.changes(c,book);
     c.book=book;c.digest=digest;
+    this.bosses.reconcile(c);
   }
   async checkUpdates(force=false,only='') {
     const subscribed=this.state.clubs.filter(c=>c.mode==='live' && (!only || only===c.id));
@@ -312,9 +297,12 @@ class ClubSubscriptions {
           const book=await this.download(meta);
           if(!fresh() || fresh().book.revision>=book.revision)continue;
           this.commit(s=>this.mergeUpdate(s.clubs.find(c=>c.id===id),book,meta.digest));
-          const n=Object.values(fresh()?.prices||{}).filter(p=>!p.orphan).length;
-          this.setStatus(id,'已更新至 v'+book.revision+(n?' · 保留 '+n+' 项个人价':''));
-          if(this.state.active===id)this.app.showInfo(this.pending?'Club 已更新，清空本单后启用新版本':'Club 资料已更新至 v'+book.revision+(n?'，个人价不变':''));
+          const personal=[...Object.values(fresh().prices),...Object.values(fresh().bossDiscounts)];
+          const inactive=personal.filter(p=>p.orphan).length;
+          const adjusted=fresh().bossChanges.length;
+          const note=inactive?' · '+inactive+' 项个人设置待核对':adjusted?' · 官方折数变动，仍用我的':personal.length?' · 保留 '+personal.length+' 项个人设置':'';
+          this.setStatus(id,'已更新至 v'+book.revision+note);
+          if(this.state.active===id)this.app.showInfo(this.pending?'Club 已更新，清空本单后启用新版本':'Club 已更新至 v'+book.revision+note);
         } catch(e){if(fresh())this.setStatus(id,e.message+'，继续用本机版');}
       }
     } catch {for(const c of subscribed)this.setStatus(c.id,'检查失败，使用本机版');}
@@ -451,16 +439,20 @@ class ClubSubscriptions {
         (x.after==null?'':' → '+x.after+' 元')+' / '+x.unit)).join('')+(c.totalChanges>100?this.small('仅展示前 100 项'):'')+'</details>';
       const mine=Object.values(c.prices);
       if(mine.length)html+=this.small('个人价 '+mine.filter(p=>!p.orphan).length+' 项 · 待核对 '+mine.filter(p=>p.orphan).length+' 项');
+      html+=this.bosses.summary(c);
+      const discounts=Object.values(c.bossDiscounts);
+      if(discounts.length)html+=this.small('个人折数 '+discounts.filter(p=>!p.orphan).length+' 项 · 待核对 '+discounts.filter(p=>p.orphan).length+' 项');
       if(this.active!==c)html+=this.action('use','使用这个 Club','cl-primary');
       else if(c.book.modules.priceLibraries)html+=this.action('prices','查看单价与个人价','cl-primary');
+      if(this.active===c && (discounts.length || c.book.modules.bossMemory?.length))html+=this.action('bosses','查看老板与个人折数','cl-secondary');
       if(c.mode==='saved')html+=this.action('resume','重新订阅并更新','cl-secondary');
       else {
         html+='<div class="cl-pair">'+(c.mode==='live'?this.action('check',this.checking?'检查中…':'检查更新')+this.action('pause','暂停更新'):
           this.action('resume','恢复自动更新'))+this.action('cancel','取消订阅','cl-link')+'</div>';
       }
-      if(c.book.modules.priceLibraries)html+='<details class="cl-changes" id="clubPriceTransfer"><summary>个人价备份与恢复</summary>'+
-        this.small('普通备份不含个人价。换设备请先订阅同一 Club，再恢复匹配项目。待核对的旧价格不会自动生效。')+
-        '<div class="cl-pair">'+(mine.length?this.action('download-mines','备份个人价'):'')+this.action('upload-mines','恢复个人价')+
+      if(c.book.modules.priceLibraries || mine.length || discounts.length || c.book.modules.bossMemory?.length)html+='<details class="cl-changes" id="clubPriceTransfer"><summary>个人价与折数备份</summary>'+
+        this.small('普通备份不含这些设置。换设备请先订阅同一 Club，再恢复匹配项目。备份可能含老板与派单姓名，请勿公开。')+
+        '<div class="cl-pair">'+(mine.length || discounts.length?this.action('download-mines','备份到文件'):'')+this.action('upload-mines','从文件恢复')+
         '</div><input type="file" id="clubPriceFile" accept=".json,application/json" hidden></details>';
       html+=this.action('once','将这份资料导入个人库','cl-link');
       if(c.mode==='saved')html+=this.action('remove','移除本机副本','cl-danger');
@@ -470,13 +462,15 @@ class ClubSubscriptions {
   // 个人价属于这个 Club 的本机设置，不进入普通备份、官方文件或后台。
   async backupPrices(c){
     const payload={type:'madan-club-personal-prices',schema:1,id:c.id,revision:c.book.revision,prices:c.prices};
+    if(Object.keys(c.bossDiscounts).length)payload.bossDiscounts=c.bossDiscounts;
     const json=JSON.stringify(payload);
-    const name='我的价格-'+c.id+'-v'+c.book.revision+'.json';
+    ClubContract.check(new TextEncoder().encode(json).length<=ClubContract.maxBytes,'个人设置过多，请先核对并清理已停用的项目');
+    const name='我的价格与折数-'+c.id+'-v'+c.book.revision+'.json';
     const blob=new Blob([json],{type:'application/json'});
     if(navigator.canShare&&navigator.share&&typeof File==='function'){
       const files=[new File([blob],name,{type:'application/json'})];
       if(navigator.canShare({files})){
-        try{await navigator.share({files,title:'备份我的价格'});return;}
+        try{await navigator.share({files,title:'备份我的价格与折数'});return;}
         catch(e){if(e.name==='AbortError')return;}
       }
     }
@@ -484,7 +478,7 @@ class ClubSubscriptions {
     const a=document.createElement('a');
     a.download=name;a.href=url;a.rel='noopener';document.body.appendChild(a);
     a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    this.app.showInfo('已请求下载，请确认个人价文件已保存');
+    this.app.showInfo('已请求下载，请确认备份文件已保存');
   }
   async importPrices(input){
     const file=input.files?.[0],id=this.currentId,c=this.state.clubs.find(v=>v.id===id);
@@ -499,32 +493,57 @@ class ClubSubscriptions {
       });
       if(stale())return;
       const data=JSON.parse(text);
-      ClubContract.check(data?.type==='madan-club-personal-prices'&&data.schema===1&&data.id===c.id&&data.prices&&typeof data.prices==='object',
-        '请选择这个 Club 的个人价备份，普通备份请在数据备份页导入');
-      const rows=new Map(ClubContract.entries(c.book.modules).map(r=>[r.key,r]));
-      const accepted=[];
+      ClubContract.check(data?.type==='madan-club-personal-prices'&&data.schema===1&&data.id===c.id&&
+        data.prices&&typeof data.prices==='object'&&!Array.isArray(data.prices)&&Number.isSafeInteger(data.revision)&&data.revision>0,
+        '请选择这个 Club 的个人设置备份，普通备份请在数据备份页导入');
+      const rows=ClubContract.priceIndex(c.book),official=ClubContract.bossIndex(c.book);
+      const accepted=[],discounts=[],preview=[];
       let skipped=0,conflicts=0;
       for(const [key,p] of Object.entries(data.prices)){
         const row=rows.get(key);
-        if(!row||!row.enabled||row.price==null||p?.orphan||row.meaning!==p?.meaning){skipped++;continue;}
+        // 旧个人价备份没有 since。只认领在它导出时已存在并延续到当前的项目。
+        if(!row?.enabled || row.price==null || p?.orphan || row.meaning!==p?.meaning ||
+           (p.since===undefined?data.revision<row.since || data.revision>c.book.revision:p.since!==row.since)){
+          skipped++;continue;
+        }
         ClubContract.money(p.price);
         if(c.prices[key]?.orphan){skipped++;continue;}
         if(c.prices[key]?.price===p.price)continue;
         if(c.prices[key])conflicts++;
         accepted.push({key,price:p.price,row});
+        preview.push(row.label+' · 官方 '+row.price+(c.prices[key]?'，现有个人价 '+c.prices[key].price:'')+' → 个人价 '+p.price+' 元/'+row.unitText);
       }
-      ClubContract.check(accepted.length,'没有可恢复的新价格，已停用或不匹配的记录不会生效');
-      const details=accepted.slice(0,5).map(({row,price,key})=>row.label+' · 官方 '+row.price+
-        (c.prices[key]?'，现有个人价 '+c.prices[key].price:'')+' → 个人价 '+price+' 元/'+row.unitText).join('\n');
-      const question=c.book.label+' · 恢复 '+accepted.length+' 项个人价\n将替换 '+conflicts+' 项，跳过 '+skipped+' 项不匹配记录\n'+details+
-        (accepted.length>5?'\n另有 '+(accepted.length-5)+' 项':'')+'\n仅在本机生效，未列入备份的个人价保留。';
-      if(!await this.app.showConfirm(question,{confirmText:'恢复个人价'}))return;
+      if(data.bossDiscounts!==undefined){
+        ClubContract.check(data.bossDiscounts && typeof data.bossDiscounts==='object' && !Array.isArray(data.bossDiscounts),'个人折数备份格式有误');
+        for(const [key,p] of Object.entries(data.bossDiscounts)){
+          ClubContract.check(this.bosses.isValid(key,p,data.revision),'个人折数无效，未恢复任何资料');
+          const match=official.get(key),current=c.bossDiscounts[key];
+          if(!match || p.orphan || match.since!==p.since || current?.orphan){skipped++;continue;}
+          if(current?.discount===p.discount)continue;
+          if(current)conflicts++;
+          const {name,paiDan,discount}=match.row;
+          discounts.push([key,{name,paiDan,since:match.since,discount:p.discount}]);
+          preview.push(this.bosses.person(match.row)+' · 官方 '+this.bosses.label(discount)+
+            (current?'，原个人折数 '+this.bosses.label(current.discount):'')+' → 我的 '+this.bosses.label(p.discount));
+        }
+      }
+      ClubContract.check(preview.length,'没有可恢复的新设置，已停用或不匹配的记录不会生效');
+      const counts=[accepted.length?accepted.length+' 项个人价':'',discounts.length?discounts.length+' 项个人折数':''].filter(Boolean).join('、');
+      const question=c.book.label+' · 恢复 '+counts+'\n将替换 '+conflicts+' 项，跳过 '+skipped+' 项不匹配记录\n'+preview.slice(0,5).join('\n')+
+        (preview.length>5?'\n另有 '+(preview.length-5)+' 项':'')+'\n仅在本机生效，其余设置保留。';
+      if(!await this.confirm(question,{confirmText:'确认恢复'}))return;
       if(stale())throw Error('资料已变化，请重新核对');
       this.commit(s=>{
-        const prices=s.clubs.find(v=>v.id===id).prices;
-        for(const {row,key,price} of accepted)prices[key]={price,label:row.label,meaning:row.meaning,unit:row.unitText,libraryName:row.libraryName};
+        const target=s.clubs.find(v=>v.id===id);
+        const {prices,bossDiscounts}=target;
+        if(target.bossChanges&&discounts.length){
+          const keys=new Set(discounts.map(x=>x[0]));
+          target.bossChanges=target.bossChanges.filter(x=>!keys.has(x.key));
+        }
+        for(const {row,key,price} of accepted)prices[key]={price,since:row.since,label:row.label,meaning:row.meaning,unit:row.unitText,libraryName:row.libraryName};
+        for(const [key,p] of discounts)bossDiscounts[key]=p;
       });
-      this.app.showSuccess('已恢复 '+accepted.length+' 项个人价'+(this.pending?'，清空本单后生效':''));
+      this.app.showSuccess('已恢复 '+counts+(this.pending?'，清空本单后生效':''));
     }catch(e){
       if(job===this.request)this.app.showError(e instanceof SyntaxError||e instanceof TypeError?'文件内容有误，请重新选择个人价备份':e.message);
     }finally{
@@ -546,10 +565,17 @@ class ClubSubscriptions {
     const job=this.request;
     const dp=this.app.dataPortabilityFeature;
     if(action==='download-mines'){
-      try{if(c)await this.backupPrices(c);}catch{this.app.showError('无法下载个人价备份，请检查浏览器设置');}
+      try{if(c)await this.backupPrices(c);}catch(e){this.app.showError(e.message?.startsWith('个人设置')?e.message:'无法下载个人设置备份，请检查浏览器设置');}
       return;
     }
     if(action==='upload-mines'){this.node('clubPriceFile')?.click();return;}
+    if(action==='bosses'){
+      if(this.pending)return this.app.showInfo('请先清空本单，再查看新的 Club 折数');
+      this.close();
+      this.app.desk.open('boss',true);
+      this.app.bossMemoryFeature.switchBossMemTab('club');
+      return;
+    }
     if(action==='prices'){
       this.close();
       this.app.desk.open('price',true);
@@ -578,7 +604,7 @@ class ClubSubscriptions {
         if(this.node('priceMemPanel').querySelector('[data-dirty="1"]'))throw Error('请先保存或取消未完成的单价编辑');
         this.commit(s=>{
           ClubContract.check(!s.clubs.some(x=>x.id===id),'已订阅，无需重复操作');
-          s.clubs.push({id,mode:'live',token:clubToken(),book,digest:meta.digest,prices:{},lib:book.modules.priceLibraries?.activeLibraryId || ''});
+          s.clubs.push({id,mode:'live',token:clubToken(),book,digest:meta.digest,prices:{},bossDiscounts:{},lib:book.modules.priceLibraries?.activeLibraryId || ''});
           s.active=id;
         });
         this.status.set(id,'已是最新');
@@ -589,8 +615,8 @@ class ClubSubscriptions {
       if(!c)return;
       if(action==='cancel' || action==='remove'){
         const cancel=action==='cancel';
-        if(!await this.app.showConfirm(cancel?'取消订阅后将停止更新，保留当前资料和个人价，仍可离线使用。':
-          '移除这份 Club 副本和其中的 '+Object.keys(c.prices).length+' 项个人价？个人库与历史订单会保留。此操作无法撤销。',
+        if(!await this.confirm(cancel?'取消订阅后将停止更新，保留当前资料、个人价和折数，仍可离线使用。':
+          '移除这份 Club 副本和其中的 '+Object.keys(c.prices).length+' 项个人价、'+Object.keys(c.bossDiscounts).length+' 项个人折数？个人库与历史订单会保留。此操作无法撤销。',
           {confirmText:cancel?'取消订阅':'移除副本'}))return;
         if(stale())throw Error('资料已变化，请重新核对');
       }
@@ -760,7 +786,7 @@ class ClubSubscriptions {
           if(!/^\d+(?:\.\d{1,3})?$/.test(value))throw Error('请输入大于 0 的价格，最多 3 位小数');
           const price=ClubContract.money(Number(value));
           if(price===r.price)throw Error(p?'和官方价相同，可先取消再恢复官方价':'和官方价相同，无需设置个人价');
-          change={meaning:r.meaning,label:r.label,unit:r.unitText,libraryName:r.libraryName,price};
+          change={since:ClubContract.priceIndex(c.book).get(key).since,meaning:r.meaning,label:r.label,unit:r.unitText,libraryName:r.libraryName,price};
           question+=(p&&!p.orphan?'原个人价 '+p.price+unit+'\n':'')+'拟设个人价 '+price+unit+
             '\n\n只在本机生效，不影响 Club 和其他人。官方调价后仍优先用个人价，可随时恢复。';
           confirmText='保存个人价';
@@ -770,7 +796,7 @@ class ClubSubscriptions {
         }
         if(this.openOrder)question+='\n当前订单保留原报价，清空本单后生效。';
       }
-      if(!await a.showConfirm(question,{confirmText}))return;
+      if(!await this.confirm(question,{confirmText}))return;
       if(this.revision!==old || c!==this.applied?.source)throw Error('Club 资料已更新，请重新核对');
       this.editor=null;
       this.commit(s=>{
@@ -791,7 +817,7 @@ class ClubSubscriptions {
     if(switching||this.openOrder) {
       const msg=(switching?'切换到'+(gift?'礼物':'单子')+'码单，':'')+'用「'+r.title+'」替换本单项目'+
         (price==null?'并手动填写金额':'并套用 '+price+' 元 / '+r.unitText)+(gift?'，按 1 个重新填写':'')+'？';
-      if(!await a.showConfirm(msg))return;
+      if(!await this.confirm(msg))return;
     }
     if(this.applied?.source!==c)return a.showInfo('价格有变化，请重新选择');
     if(switching)a.modeFlowFeature.switchMode(mode);

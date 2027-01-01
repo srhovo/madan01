@@ -6,7 +6,7 @@ const root = path.join(__dirname,'..');
 const file = path.join(root,'index.source.html');
 const source = fs.readFileSync(file,'utf8');
 let out = source;
-for(const name of ['club.css','contract.js','validate.js','subscriptions.js']) {
+for(const name of ['club.css','contract.js','validate.js','discounts.js','subscriptions.js']) {
   const [start,end] = ['BEGIN','END'].map(word=>'/* '+word+' src/club/'+name+' */');
   const a=out.indexOf(start),b=out.indexOf(end);
   if (a<0 || b<a || a!==out.lastIndexOf(start) || b!==out.lastIndexOf(end)) throw Error('标记异常 '+name);

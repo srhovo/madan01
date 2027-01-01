@@ -48,6 +48,9 @@ export default {
       const result=await executeAdmin(env.DB,env.OWNER_EMAIL,email,action);
       return json(result);
     }catch(e){
+      if(e instanceof PublicError && e.status===403 && request.method==='GET' && new URL(request.url).pathname==='/'){
+        return new Response(DENIED_PAGE,{status:403,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
+      }
       if(e instanceof PublicError)return json({error:e.message},e.status);
       return json({error:'未能确认操作结果，请保留草稿并重新检查当前版本'},503);
     }

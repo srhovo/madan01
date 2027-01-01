@@ -10,7 +10,7 @@ function emailKey(input){
   return key;
 }
 const encoder=new TextEncoder();
-export async function prepareBook(club,modules,now){
+export async function prepareBook(club,modules,now,previous=null){
   let filtered;
   try{
     filtered=ClubContract.publicModules(modules);
@@ -19,6 +19,8 @@ export async function prepareBook(club,modules,now){
     validateClubRules(filtered);
   }catch(e){throw new PublicError(e instanceof TypeError?'请检查资料格式':e.message);}
   const book={schema:1,clubId:club.id,label:club.label,revision:club.revision+1,publishedAt:now,modules:filtered};
+  if(book.modules.priceLibraries)book.priceSince=ClubContract.priceVersions(book,previous);
+  if(book.modules.bossMemory)book.bossSince=ClubContract.bossVersions(book,previous);
   const body=JSON.stringify(book);
   const bytes=encoder.encode(body);
   expect(bytes.length<=ClubContract.maxBytes,'单个版本超过 1 MB，请精简资料');
@@ -93,8 +95,9 @@ export async function executeAdmin(db,owner,verifiedEmail,input){
     expect(Number.isSafeInteger(restored)&&restored>=1&&restored<c.revision,'请选择此前发布过的版本');
     modules=(await read(restored)).modules;
   }
-  const {body,meta}=await prepareBook(c,modules,now);
-  if(c.revision)expect(JSON.stringify((await read(c.revision)).modules)!==JSON.stringify(modules),'内容与当前版本一致，无需重复发布',409);
+  const previous=c.revision?await read(c.revision):null;
+  const {body,meta}=await prepareBook(c,modules,now,previous);
+  if(previous)expect(JSON.stringify(previous.modules)!==JSON.stringify(modules),'内容与当前版本一致，无需重复发布',409);
   // 单条写入再次验证会员关系、上架状态和旧版本，消除预览时授权有效、发布时已撤销的间隙。
   const result=await sql('INSERT INTO books(club,revision,body,meta,published_at,actor,restored_from) SELECT c.id,c.revision+1,?,?,?,?,? FROM clubs c WHERE c.id=? AND c.revision=? AND c.enabled=1 AND '+allowed,
     body,JSON.stringify(meta),now,email,restored,id,input.base,...permission).run();

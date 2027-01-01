@@ -99,6 +99,8 @@ const ClubRemote=(()=>{
     const modules=ClubContract.publicModules(raw);
     validateClubRules(modules);
     const book={schema:1,label:club.label,clubId:club.id,publishedAt:new Date().toISOString(),revision:++club.revision,modules};
+    if(modules.priceLibraries)book.priceSince=ClubContract.priceVersions(book,versions[0]?.book);
+    if(modules.bossMemory)book.bossSince=ClubContract.bossVersions(book,versions[0]?.book);
     versions.unshift({book,restored_from:d.revision||null});
     return {meta:{revision:book.revision}};
   }

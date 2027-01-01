@@ -161,6 +161,10 @@ async function exercise(){
  browser=await pw[browserName].launch({executablePath:chrome||undefined});
  let p;
  try{
+   p=await open(320,568);await overflow(p);
+   await hit(p,act('account'));await overflow(p);
+   assert.equal(await p.locator('.session-logout').getAttribute('href'),'/cdn-cgi/access/logout');
+   await hit(p,act('dismiss'));await p.context().close();
    p=await open(375,730);await editor(p);await grants(p);await importBackup(p);
    await p.context().close();
    const before=JSON.stringify(files);

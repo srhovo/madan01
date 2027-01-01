@@ -36,7 +36,9 @@ function page(preview) {
 function service(onlyLogic=false){
  const {markup,policy}=onlyLogic?{markup:'',policy:''}:page(false);
  const constants='const ADMIN_PAGE='+JSON.stringify(markup)+', ADMIN_POLICY='+JSON.stringify(policy)+';\n';
- const contents=shared()+'\n'+read('club-service/operations.mjs')+(onlyLogic?'':'\n'+constants+read('club-service/worker.mjs'));
+ const denied=onlyLogic?'':read('src/club/denied.html').replace('/* STYLES */',()=>read('src/club/admin.css'));
+ const errorPage='const DENIED_PAGE='+JSON.stringify(denied)+';\n';
+ const contents=shared()+'\n'+read('club-service/operations.mjs')+(onlyLogic?'':'\n'+constants+errorPage+read('club-service/worker.mjs'));
  return esbuild.buildSync({stdin:{contents,resolveDir:root,loader:'js'},bundle:true,format:'esm',platform:'browser',target:'es2022',
    charset:'utf8',write:false,legalComments:'inline',minify:false}).outputFiles[0].text;
 }

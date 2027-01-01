@@ -159,9 +159,49 @@ const ClubContract = (() => {
     for(const e of old.values()) changes.push({type:'下架',title:e.libraryName+' · '+e.label,before:e.price,unit:e.unitText});
     return changes;
   }
+  // 报价的稳定键与范围、单位、档位均连续有效时，个人价才沿用。
+  function priceIndex(book) {
+    const rows=book?entries(book.modules):[];
+    const versions=book?.priceSince;
+    if(versions!==undefined)check(Array.isArray(versions)&&versions.length===rows.length&&
+      versions.every(n=>Number.isSafeInteger(n)&&n>0&&n<=book.revision),'价格资料版本不完整，已保留本机版');
+    return new Map(rows.map((r,i)=>[r.key,{...r,since:versions?.[i]??book.revision}]));
+  }
+  function priceVersions(book,previous) {
+    const old=priceIndex(previous);
+    return entries(book.modules).map(r=>{
+      const past=old.get(r.key);
+      return past?.enabled && r.enabled && past.meaning===r.meaning?past.since:book.revision;
+    });
+  }
+  // 只有同一 Club 下，名字和派单都一致的唯一记录才可以延续个人折数。
+  // 首次出现的版本号保留在官方快照顶层，跳过若干版本也能发现先删除后重建。
+  function bossKey(row) {
+    return JSON.stringify([row.name.trim().toLowerCase(),row.paiDan.trim().toLowerCase()]);
+  }
+  function bossIndex(book) {
+    const rows=book?.modules?.bossMemory||[];
+    const generations=book?.bossSince;
+    if(generations!==undefined)check(Array.isArray(generations)&&generations.length===rows.length&&
+      generations.every(n=>Number.isSafeInteger(n)&&n>0&&n<=book.revision),'老板资料版本不完整，已保留本机版');
+    const index=new Map();
+    rows.forEach((row,i)=>{
+      const key=bossKey(row);
+      // 多个折数共用名字和派单时不能猜测身份。
+      index.set(key,index.has(key)?null:{row,since:generations?.[i]??book.revision});
+    });
+    return index;
+  }
+  function bossVersions(book,previous) {
+    const old=bossIndex(previous),next=bossIndex(book);
+    return (book.modules.bossMemory||[]).map(row=>{
+      const key=bossKey(row);
+      return next.get(key)&&old.get(key)?old.get(key).since:book.revision;
+    });
+  }
   function backup(book) {
     return {backupType:'pw-order-tool-backup',schemaVersion:4,appVersion:'Club 1',exportedAt:book.publishedAt,
       modules:book.modules,moduleVersions:Object.fromEntries(Object.keys(book.modules).map(k=>[k,modules[k]]))};
   }
-  return Object.freeze({publicModules,entries,counts,diff,backup,money,validId,check,modules,maxBytes});
+  return Object.freeze({publicModules,entries,counts,diff,backup,money,validId,check,modules,maxBytes,bossKey,bossIndex,bossVersions,priceIndex,priceVersions});
 })();

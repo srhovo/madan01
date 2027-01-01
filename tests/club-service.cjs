@@ -64,6 +64,18 @@ const owner='owner@example.invalid',member='member@example.invalid',stranger='ot
  assert.equal(current.history.length,3);
  assert.equal(current.history[0].restored_from,1);
  assert.deepEqual(current.book.modules,initial);
+ assert.deepEqual(current.book.bossSince,[1]);
+ assert(current.book.priceSince.every(x=>x===1));
+ assert.throws(()=>C.bossIndex({...current.book,bossSince:[]}),/版本不完整/);
+ assert.throws(()=>C.priceIndex({...current.book,priceSince:[4]}),/版本不完整/);
+ const clean=project(130);clean.bossMemory=[];
+ clean.priceLibraries.libraries[0].surcharges[0].enabled=false;
+ const previous=current.book;
+ const removed={...previous,revision:4,modules:clean,bossSince:[]};
+ removed.priceSince=C.priceVersions(removed,previous);
+ const restored={...previous,revision:5};
+ assert.deepEqual(C.bossVersions(restored,removed),[5]);
+ assert(C.priceVersions(restored,removed).includes(5));
  assert.equal(db.prepare('SELECT body FROM books WHERE revision=1').get().body,payload);
  await post(owner,'visibility','demo',{enabled:false,base:3});
  assert.equal((await (await query('clubs')).json()).clubs.length,0);

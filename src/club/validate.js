@@ -32,7 +32,7 @@ function validateClubRules(modules,{allowEmpty=false}={}){
   }
   unique(modules.playableNames||[],r=>textKey(r.name),'陪陪名单');
   unique(modules.bossMemory||[],r=>JSON.stringify([textKey(r.name),textKey(r.paiDan),r.discount]),'老板记忆');
-  check((modules.bossMemory||[]).every(r=>r.discount===''||r.discount<=1),'请把折数换算成比例，例如 9 折为 0.9');
+  check((modules.bossMemory||[]).every(r=>r.discount===''||(r.discount>0&&r.discount<=1)),'请把折数换算成比例，例如 9 折为 0.9');
   for(const mode of Object.values(modules.modeRatios||{}))unique(mode.customRatios,r=>r.id,'分成标识');
   const d=modules.nameLearningData;
   if(d){

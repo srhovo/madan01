@@ -91,3 +91,39 @@
  #md #clubSelectList .cl-pair{gap:4px}
  #md #clubSelectList .cl-pair .cl-btn{font-size:13px;padding-inline:5px}
 }
+/* 老板名单的一次填入与长期设置分开，提示和编辑弹层均沿用现有配色。 */
+#md #clubBossList .cl-boss-row{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;
+ padding:4px 0;border-bottom:1px solid var(--hair);overflow-wrap:anywhere
+}
+#md #clubBossList .cl-boss-row .cl-quote{border:0;min-width:0}
+#md #clubBossList .cl-quote em{display:block;font-size:14px;font-weight:650;font-style:normal;color:#0f7152}
+#md #clubBossList .cl-boss-actions{display:flex;flex-wrap:wrap;gap:6px}
+#md #clubBossList .has-choices .cl-boss-actions{grid-column:1/-1;margin-bottom:4px}
+#md #clubBossList .cl-boss-action{
+ flex:1 1 auto;min-height:44px;padding:6px 10px;color:#224fa9;background:var(--tint);
+ border:none;border-radius:10px;font:inherit;font-size:14px;font-weight:600;line-height:1.35
+}
+#md #clubBossList .cl-boss-stale{font-size:14px;color:#7c4800}
+#md #clubBossList .cl-boss-stale button{background:#fff3dc;color:#7c4800}
+#md #clubBossList button:active{background:#e3ecfc}
+#md #clubDiscountEditor{display:grid;gap:6px;text-align:left;line-height:1.5;margin:-8px 0 16px;font-size:14px}
+#md #clubDiscountEditor label{color:var(--ink);font-weight:600}
+#md #clubDiscountInput{width:100%;min-width:0;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid #abc0dc;background:white;color:var(--ink);font-size:16px}
+#md #clubDiscountInput:focus{outline:2px solid var(--blue);outline-offset:1px}
+#md #clubDiscountPreview{font-weight:600;color:#096e4c}
+#md #clubDiscountInput[aria-invalid=true]+span{color:#a6361b}
+#md #clubDiscountEditor small{font-size:13px;color:#526780}
+/* 短屏与长资料仅滚动核对内容。默认确认框的尺寸和操作顺序不变。 */
+#md #confirmModal.cl-dialog .confirm-body{justify-content:flex-start;max-height:88vh;max-height:88dvh;overscroll-behavior:contain}
+#md #confirmModal.cl-dialog .confirm-message{min-height:56px;overflow-y:auto;overscroll-behavior:contain}
+#md #confirmModal.cl-dialog .confirm-buttons{flex-shrink:0;position:sticky;bottom:0;background:white}
+#md #clubDiscountEditor{flex-shrink:0;width:100%}
+#md #confirmModal .cl-full-name{font-size:14px;font-weight:500;white-space:normal}
+#md #confirmModal .cl-full-name summary{cursor:pointer;color:#224fa9;min-height:44px;padding:7px 0}
+#md #confirmModal .cl-full-name div{padding:8px;border-radius:8px;text-align:left;background:var(--tint)}
+@media(max-height:440px){
+ #md #confirmModal.cl-dialog .confirm-body{padding:12px 16px}
+ #md #confirmModal.cl-dialog .confirm-message{margin-bottom:12px;font-size:15px}
+ #md #clubDiscountEditor{gap:4px;margin-bottom:10px}
+}

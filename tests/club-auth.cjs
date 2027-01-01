@@ -60,7 +60,12 @@ async function run(){
    await post(editor,{op:'grant',id:'sun',member:owner},403);
    await post(boss,{op:'revoke',id:'sun',member});
    await post(editor,{op:'get',id:'sun'},403);
-   assert.equal((await request(editor)).status,403);
+   const denied=await request(editor);
+   assert.equal(denied.status,403);
+   assert.equal(denied.headers.get('Cache-Control'),'private, no-store');
+   const message=await denied.text();
+   assert.match(message,/退出并切换邮箱/);
+   assert(!message.includes('id="editor"')&&!message.includes(member)&&!message.includes(owner));
    assert.ok(reads>=1);
    console.log('PASS 后台实际构建入口。未启用关闭、Access 测试身份、同源校验、越权拒绝、即时撤权');
  }finally{db.close();globalThis.fetch=orig;}
